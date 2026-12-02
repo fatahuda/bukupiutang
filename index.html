@@ -246,6 +246,10 @@
                 <div id="filterContainer" class="flex flex-row items-center gap-1.5 overflow-x-auto whitespace-nowrap w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none"></div>
                 
                 <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="bukaModalLaporanWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm h-10 active:scale-95" title="Kirim Laporan WhatsApp">
+                        <span>💬</span> <span>WA</span>
+                    </button>
+
                     <button type="button" onclick="muatDataDariServer()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm h-10 active:scale-95">
                         <span>🔄</span> <span>Sinkronkan</span>
                     </button>
@@ -299,6 +303,56 @@
         </div>
     </div>
 
+    <!-- MODAL LAPORAN WHATSAPP -->
+    <div id="modalLaporanWA" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-300 max-h-[90vh] overflow-y-auto space-y-4">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">💬 Laporan WhatsApp</h3>
+                <button type="button" onclick="tutupModalLaporanWA()" class="text-slate-600 hover:text-slate-900 font-bold text-base px-2 py-1 cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Laporan</label>
+                    <select id="jenisLaporanWA" onchange="perbaruiPreviewLaporanWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                        <option value="piutang">Laporan Seluruh Piutang</option>
+                        <option value="hutang">Laporan Seluruh Hutang</option>
+                        <option value="semua">Laporan Seluruh Hutang & Piutang</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Rentang Waktu</label>
+                    <select id="modeRentangWA" onchange="toggleRentangTanggalWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                        <option value="semua">Semua Hari & Bulan</option>
+                        <option value="rentang">Pilih Rentang Hari & Bulan</option>
+                    </select>
+                </div>
+
+                <div id="wrapperRentangTanggalWA" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dari Tanggal</label>
+                        <input type="date" id="tglMulaiWA" onchange="perbaruiPreviewLaporanWA()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sampai Tanggal</label>
+                        <input type="date" id="tglAkhirWA" onchange="perbaruiPreviewLaporanWA()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Format Pesan WA</label>
+                    <textarea id="teksPreviewWA" rows="10" readonly class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono leading-relaxed text-slate-800 select-all"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 justify-end pt-2 border-t border-slate-100">
+                <button type="button" onclick="salinTeksLaporanWA()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition cursor-pointer">📋 Salin Teks</button>
+                <button type="button" onclick="kirimKeWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition cursor-pointer shadow-sm">🚀 Kirim ke WA</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL DIREKTORI & PROFIL PIHAK -->
     <div id="modalDirektori" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-300 max-h-[90vh] overflow-y-auto">
@@ -312,7 +366,7 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz2mcc4M5uv4ABk6pSR-dizRT4OttDtIsbDZUjQL7s4yZsjJGY1XBbiuezX49143Butng/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZQz-WhH-zNBPYPctoRoVCwxoxy9nSMFvVoBK4DVK_BlvdP1wApjrIS2poXzePHuscxQ/exec";
         const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
         
         let seluruhTransaksi = [];
@@ -330,11 +384,173 @@
             input.value = `Rp ${Number(angkaBersih).toLocaleString('id-ID')}`;
         }
 
+        function formatRupiah(angka) {
+            return `Rp ${Number(angka || 0).toLocaleString('id-ID')}`;
+        }
+
         function formatTanggalIndo(tanggalStr) {
             if (!tanggalStr) return '-';
             let d = new Date(tanggalStr);
             if (isNaN(d.getTime())) return tanggalStr;
             return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+
+        function ambilTanggalISO(tanggalStr) {
+            if (!tanggalStr) return '';
+            const str = String(tanggalStr).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+            const d = new Date(str);
+            if (isNaN(d.getTime())) return '';
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function bukaModalLaporanWA() {
+            const modeEl = document.getElementById('modeRentangWA');
+            const tglMulaiEl = document.getElementById('tglMulaiWA');
+            const tglAkhirEl = document.getElementById('tglAkhirWA');
+            const hariIni = new Date().toISOString().split('T')[0];
+
+            if (!tglMulaiEl.value) tglMulaiEl.value = hariIni;
+            if (!tglAkhirEl.value) tglAkhirEl.value = hariIni;
+
+            toggleRentangTanggalWA(false);
+            perbaruiPreviewLaporanWA();
+            document.getElementById('modalLaporanWA').style.display = 'flex';
+        }
+
+        function tutupModalLaporanWA() {
+            document.getElementById('modalLaporanWA').style.display = 'none';
+        }
+
+        function toggleRentangTanggalWA(updatePreview = true) {
+            const mode = document.getElementById('modeRentangWA').value;
+            const wrapper = document.getElementById('wrapperRentangTanggalWA');
+            if (mode === 'rentang') {
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+            }
+            if (updatePreview) perbaruiPreviewLaporanWA();
+        }
+
+        function susunTeksLaporanWA() {
+            const jenis = document.getElementById('jenisLaporanWA').value;
+            const modeRentang = document.getElementById('modeRentangWA').value;
+            let tglMulai = document.getElementById('tglMulaiWA').value;
+            let tglAkhir = document.getElementById('tglAkhirWA').value;
+
+            if (modeRentang === 'rentang' && tglMulai && tglAkhir && tglMulai > tglAkhir) {
+                const temp = tglMulai;
+                tglMulai = tglAkhir;
+                tglAkhir = temp;
+            }
+
+            const transaksiAkun = seluruhTransaksi.filter(
+                item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif
+            ).filter(item => {
+                if (modeRentang !== 'rentang') return true;
+                const tglItem = ambilTanggalISO(item.Tanggal);
+                if (!tglItem) return false;
+                if (tglMulai && tglItem < tglMulai) return false;
+                if (tglAkhir && tglItem > tglAkhir) return false;
+                return true;
+            });
+
+            const rekapPiutang = {};
+            const rekapHutang = {};
+            let totalPiutang = 0;
+            let totalHutang = 0;
+
+            transaksiAkun.forEach(item => {
+                const kat = String(item.Kategori || '');
+                if (kat.includes('Lunas')) return;
+
+                const nama = String(item.Nama || '').trim() || 'Tanpa Nama';
+                const jumlah = Number(item.Jumlah) || 0;
+
+                if (kat === 'Piutang') {
+                    totalPiutang += jumlah;
+                    rekapPiutang[nama] = (rekapPiutang[nama] || 0) + jumlah;
+                } else if (kat === 'Hutang') {
+                    totalHutang += jumlah;
+                    rekapHutang[nama] = (rekapHutang[nama] || 0) + jumlah;
+                }
+            });
+
+            const judulJenis = jenis === 'piutang'
+                ? 'LAPORAN PIUTANG'
+                : (jenis === 'hutang' ? 'LAPORAN HUTANG' : 'LAPORAN HUTANG & PIUTANG');
+
+            const labelPeriode = modeRentang === 'rentang'
+                ? `${formatTanggalIndo(tglMulai)} s.d. ${formatTanggalIndo(tglAkhir)}`
+                : 'Semua';
+
+            const baris = [
+                `*${judulJenis}*`,
+                `Akun: ${akunAktif}`,
+                `Periode: ${labelPeriode}`,
+                ``
+            ];
+
+            const tambahDaftarPihak = (labelTotal, totalNilai, petaPihak) => {
+                baris.push(`${labelTotal}: *${formatRupiah(totalNilai)}*`);
+                const daftarNama = Object.keys(petaPihak).sort((a, b) => a.localeCompare(b, 'id'));
+                if (daftarNama.length === 0) {
+                    baris.push(`- Tidak ada data`);
+                } else {
+                    daftarNama.forEach(nama => {
+                        baris.push(`- ${nama}: ${formatRupiah(petaPihak[nama])}`);
+                    });
+                }
+            };
+
+            if (jenis === 'piutang') {
+                tambahDaftarPihak('Total Piutang', totalPiutang, rekapPiutang);
+            } else if (jenis === 'hutang') {
+                tambahDaftarPihak('Total Hutang', totalHutang, rekapHutang);
+            } else {
+                tambahDaftarPihak('Total Piutang', totalPiutang, rekapPiutang);
+                baris.push(``);
+                tambahDaftarPihak('Total Hutang', totalHutang, rekapHutang);
+            }
+
+            return baris.join('\n').trim();
+        }
+
+        function perbaruiPreviewLaporanWA() {
+            const textarea = document.getElementById('teksPreviewWA');
+            if (!textarea) return;
+            textarea.value = susunTeksLaporanWA();
+        }
+
+        function salinTeksLaporanWA() {
+            const teks = susunTeksLaporanWA();
+            document.getElementById('teksPreviewWA').value = teks;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(teks).then(() => {
+                    alert('Teks laporan WA berhasil disalin.');
+                }).catch(() => {
+                    salinManualFallback(teks);
+                });
+            } else {
+                salinManualFallback(teks);
+            }
+        }
+
+        function salinManualFallback(teks) {
+            const ta = document.getElementById('teksPreviewWA');
+            ta.value = teks;
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            alert('Teks laporan WA berhasil disalin.');
+        }
+
+        function kirimKeWhatsApp() {
+            const teks = susunTeksLaporanWA();
+            document.getElementById('teksPreviewWA').value = teks;
+            const url = `https://wa.me/?text=${encodeURIComponent(teks)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
 
         function ambilRiwayatCicilanTrx(idTrx) {
