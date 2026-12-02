@@ -246,37 +246,46 @@
 
         <!-- TABEL & FILTER -->
         <div class="shadow-sm overflow-hidden mb-6 bg-slate-100 border border-slate-300 rounded-2xl">
-            <div class="p-3 sm:p-4 border-b border-slate-300 bg-slate-100 flex items-center justify-between gap-2 flex-wrap relative">
-                <div id="filterContainer" class="flex flex-row items-center gap-1.5 overflow-x-auto whitespace-nowrap w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none"></div>
-                
-                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                    <button type="button" onclick="bukaModalLaporanWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm h-10 active:scale-95" title="Kirim Laporan WhatsApp">
-                        <span>💬</span> <span>WA</span>
-                    </button>
-
-                    <button type="button" onclick="muatDataDariServer()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm h-10 active:scale-95">
-                        <span>🔄</span> <span>Sinkronkan</span>
-                    </button>
-
-                    <div class="relative">
-                        <button type="button" id="settingsBtn" onclick="toggleSettingsPopup(event)" class="settings-btn-3d text-white w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer shadow-md shrink-0" title="Pengaturan Tabel">
-                            <svg class="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
+            <div class="p-3 sm:p-4 border-b border-slate-300 bg-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap relative">
+                    <div id="filterContainer" class="flex flex-row items-center gap-1.5 overflow-x-auto whitespace-nowrap w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none"></div>
+                    
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button type="button" onclick="bukaModalLaporanWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm h-10 active:scale-95" title="Kirim Laporan WhatsApp">
+                            <span>💬</span> <span>WA</span>
                         </button>
-                        <div id="settingsPopup" class="hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-3">
-                            <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-100">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengaturan Tabel</h3>
-                                <button type="button" onclick="tutupSettingsPopup()" class="text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer">✕</button>
-                            </div>
-                            <div class="space-y-1">
-                                <button type="button" onclick="pilihOpsiUrutkan('date-desc')" id="sortDateDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📅 Tanggal Terbaru ke Terlama</button>
-                                <button type="button" onclick="pilihOpsiUrutkan('date-asc')" id="sortDateAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📆 Tanggal Terlama ke Terbaru</button>
-                                <button type="button" onclick="pilihOpsiUrutkan('input-desc')" id="sortInputDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📥 Pencatatan Transaksi Terbaru</button>
-                                <button type="button" onclick="pilihOpsiUrutkan('input-asc')" id="sortInputAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📤 Catatan Transaksi Terlama</button>
+
+                        <button type="button" onclick="muatDataDariServer()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm h-10 active:scale-95">
+                            <span>🔄</span> <span>Sinkronkan</span>
+                        </button>
+
+                        <div class="relative">
+                            <button type="button" id="settingsBtn" onclick="toggleSettingsPopup(event)" class="settings-btn-3d text-white w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer shadow-md shrink-0" title="Pengaturan Tabel">
+                                <svg class="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                            </button>
+                            <div id="settingsPopup" class="hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-3">
+                                <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-100">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengaturan Tabel</h3>
+                                    <button type="button" onclick="tutupSettingsPopup()" class="text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer">✕</button>
+                                </div>
+                                <div class="space-y-1">
+                                    <button type="button" onclick="pilihOpsiUrutkan('date-desc')" id="sortDateDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📅 Tanggal Terbaru ke Terlama</button>
+                                    <button type="button" onclick="pilihOpsiUrutkan('date-asc')" id="sortDateAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📆 Tanggal Terlama ke Terbaru</button>
+                                    <button type="button" onclick="pilihOpsiUrutkan('input-desc')" id="sortInputDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📥 Pencatatan Transaksi Terbaru</button>
+                                    <button type="button" onclick="pilihOpsiUrutkan('input-asc')" id="sortInputAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📤 Catatan Transaksi Terlama</button>
+                                </div>
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Pencarian Cepat Tabel -->
+                <div class="relative flex items-center">
+                    <span class="absolute left-3 text-xs text-slate-400 pointer-events-none">🔎</span>
+                    <input type="text" id="inputCariTabel" oninput="aturPencarianTabel(this.value)" placeholder="Cari nama pihak atau keterangan..." class="w-full pl-8 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-500 shadow-2xs">
+                    <button type="button" id="btnResetCariTabel" onclick="resetPencarianTabel()" class="hidden absolute right-2.5 text-xs text-slate-400 hover:text-slate-700 font-bold cursor-pointer px-1" title="Bersihkan pencarian">✕</button>
                 </div>
             </div>
 
@@ -413,7 +422,7 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyPd8fL2IGFBifUKUASDtswdThzDaLzpCak_Pk7lfiULg_pb-IKNdHSIjw3CijDPyezGQ/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZQz-WhH-zNBPYPctoRoVCwxoxy9nSMFvVoBK4DVK_BlvdP1wApjrIS2poXzePHuscxQ/exec";
         const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
         const PIN_SESI_STORAGE_KEY = 'pin_sesi_akun_piutang';
         const DEFAULT_AKUN = "Pencatatan Piutang Toko";
@@ -423,6 +432,8 @@
         let statusPinAkun = {};
         let akunAktif = localStorage.getItem(AKUN_STORAGE_KEY) || DEFAULT_AKUN;
         let statusFilter = 'Semua';
+        let kataKunciTabel = '';
+        let kataKunciDirektori = '';
         let currentSort = localStorage.getItem('sort_setting_piutang') || 'date-desc';
         let idTrxDetailAktif = null;
         let itemTerpilihSet = new Set();
@@ -627,6 +638,21 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
+        function aturPencarianTabel(nilai) {
+            kataKunciTabel = String(nilai || '').trim().toLowerCase();
+            const btnReset = document.getElementById('btnResetCariTabel');
+            if (btnReset) {
+                btnReset.classList.toggle('hidden', kataKunciTabel.length === 0);
+            }
+            renderApp();
+        }
+
+        function resetPencarianTabel() {
+            const input = document.getElementById('inputCariTabel');
+            if (input) input.value = '';
+            aturPencarianTabel('');
+        }
+
         function bukaModalLaporanWA() {
             const tglMulaiEl = document.getElementById('tglMulaiWA');
             const tglAkhirEl = document.getElementById('tglAkhirWA');
@@ -784,6 +810,14 @@
                 return serverData;
             }
             return localData;
+        }
+
+        function hitungRingkasanTransaksi(item) {
+            const riwayatCicil = ambilRiwayatCicilanTrx(item.ID);
+            const totalCicil = riwayatCicil.reduce((sum, r) => sum + Number(r.nominal || 0), 0);
+            const sisa = Number(item.Jumlah) || 0;
+            const jumlahAwal = item.JumlahAwal ? Number(item.JumlahAwal) : (sisa + totalCicil);
+            return { riwayatCicil, totalCicil, jumlahAwal, sisa };
         }
 
         function perbaruiAutocompleteNamaPihak() {
@@ -944,10 +978,15 @@
             `;
 
             let transaksiDitampilkan = transaksiAkunIni.filter(item => {
-                if (statusFilter === 'Semua') return true;
-                if (statusFilter === 'Piutang') return item.Kategori === 'Piutang';
-                if (statusFilter === 'Hutang') return item.Kategori === 'Hutang';
-                if (statusFilter === 'Lunas') return item.Kategori.includes('Lunas');
+                if (statusFilter === 'Piutang' && item.Kategori !== 'Piutang') return false;
+                if (statusFilter === 'Hutang' && item.Kategori !== 'Hutang') return false;
+                if (statusFilter === 'Lunas' && !item.Kategori.includes('Lunas')) return false;
+
+                if (kataKunciTabel) {
+                    const namaCocok = String(item.Nama || '').toLowerCase().includes(kataKunciTabel);
+                    const ketCocok = String(item.Keterangan || '').toLowerCase().includes(kataKunciTabel);
+                    if (!namaCocok && !ketCocok) return false;
+                }
                 return true;
             });
 
@@ -965,8 +1004,11 @@
             tabelDesktop.innerHTML = ''; tabelMobile.innerHTML = '';
 
             if (transaksiDitampilkan.length === 0) {
-                tabelDesktop.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400 italic">Belum ada data transaksi.</td></tr>`;
-                tabelMobile.innerHTML = `<div class="p-6 text-center text-slate-400 italic text-xs">Belum ada data transaksi.</div>`;
+                const pesanKosong = kataKunciTabel
+                    ? `Tidak ada transaksi yang cocok dengan "${kataKunciTabel}".`
+                    : 'Belum ada data transaksi.';
+                tabelDesktop.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400 italic">${pesanKosong}</td></tr>`;
+                tabelMobile.innerHTML = `<div class="p-6 text-center text-slate-400 italic text-xs">${pesanKosong}</div>`;
                 return;
             }
 
@@ -1063,10 +1105,7 @@
             let wrapperRiwayat = document.getElementById('wrapperRiwayatCicilan');
             let listRiwayat = document.getElementById('daftarRiwayatCicilan');
 
-            let riwayatList = ambilRiwayatCicilanTrx(item.ID);
-            let totalCicil = riwayatList.reduce((sum, r) => sum + Number(r.nominal), 0);
-            let jumlahAwal = item.JumlahAwal ? Number(item.JumlahAwal) : (Number(item.Jumlah) + totalCicil);
-            let sisaTagihan = Number(item.Jumlah);
+            const { riwayatCicil: riwayatList, totalCicil, jumlahAwal, sisa: sisaTagihan } = hitungRingkasanTransaksi(item);
 
             if (!isModeEditSemua) {
                 wrapperRiwayat.style.display = 'block';
@@ -1370,6 +1409,7 @@
         }
 
         function bukaModalDirektoriPihak() {
+            kataKunciDirektori = '';
             renderDaftarPihak();
             document.getElementById('modalDirektori').style.display = 'flex';
         }
@@ -1378,52 +1418,123 @@
             document.getElementById('modalDirektori').style.display = 'none';
         }
 
-        function renderDaftarPihak() {
-            document.getElementById('judulModalDirektori').innerText = "👥 Direktori Pihak / Pelanggan";
-            let container = document.getElementById('isiDirektoriPihak');
-            
-            let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || DEFAULT_AKUN) === akunAktif);
-            
-            let petaPihak = {};
+        function aturPencarianDirektori(nilai) {
+            kataKunciDirektori = String(nilai || '').trim().toLowerCase();
+            renderDaftarPihak(true);
+        }
+
+        function kumpulkanRekapPihakAkun() {
+            const transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || DEFAULT_AKUN) === akunAktif);
+            const petaPihak = {};
+
             transaksiAkunIni.forEach(item => {
-                let namaPihak = (item.Nama || "").trim();
-                if (!namaPihak) return;
-                
-                if (!petaPihak[namaPihak]) {
-                    petaPihak[namaPihak] = { totalPiutang: 0, totalHutang: 0, jumlahTransaksi: 0, listTrx: [] };
+                const namaAsli = String(item.Nama || '').trim();
+                if (!namaAsli) return;
+                const kunci = namaAsli.toLowerCase();
+
+                if (!petaPihak[kunci]) {
+                    petaPihak[kunci] = {
+                        nama: namaAsli,
+                        totalPiutangAktif: 0,
+                        totalHutangAktif: 0,
+                        totalAwalPiutang: 0,
+                        totalAwalHutang: 0,
+                        totalCicil: 0,
+                        jumlahTransaksi: 0,
+                        keteranganList: [],
+                        listTrx: []
+                    };
                 }
-                
-                petaPihak[namaPihak].jumlahTransaksi++;
-                petaPihak[namaPihak].listTrx.push(item);
-                
-                let jml = Number(item.Jumlah);
-                if (item.Kategori === 'Piutang') petaPihak[namaPihak].totalPiutang += jml;
-                else if (item.Kategori === 'Hutang') petaPihak[namaPihak].totalHutang += jml;
+
+                const info = petaPihak[kunci];
+                if (!info.nama && namaAsli) info.nama = namaAsli;
+
+                const isLunas = String(item.Kategori || '').includes('Lunas');
+                const kategoriAsli = String(item.Kategori || '').replace(' Lunas', '');
+                const { totalCicil, jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
+
+                info.jumlahTransaksi++;
+                info.listTrx.push(item);
+                info.totalCicil += totalCicil;
+                if (item.Keterangan) info.keteranganList.push(String(item.Keterangan).toLowerCase());
+
+                if (kategoriAsli === 'Piutang') {
+                    info.totalAwalPiutang += jumlahAwal;
+                    if (!isLunas) info.totalPiutangAktif += sisa;
+                } else if (kategoriAsli === 'Hutang') {
+                    info.totalAwalHutang += jumlahAwal;
+                    if (!isLunas) info.totalHutangAktif += sisa;
+                }
             });
 
-            let daftarNama = Object.keys(petaPihak);
-            if (daftarNama.length === 0) {
-                container.innerHTML = `<p class="text-center text-slate-400 italic py-6 text-xs">Belum ada data pihak/pelanggan yang tercatat di akun ini.</p>`;
+            return Object.values(petaPihak).map(info => {
+                const posisiBersih = info.totalPiutangAktif - info.totalHutangAktif;
+                return { ...info, posisiBersih };
+            });
+        }
+
+        function renderDaftarPihak(pertahankanFokusCari = false) {
+            document.getElementById('judulModalDirektori').innerText = "👥 Direktori Pihak / Pelanggan";
+            const container = document.getElementById('isiDirektoriPihak');
+
+            const semuaPihak = kumpulkanRekapPihakAkun().sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+            const pihakTersaring = kataKunciDirektori
+                ? semuaPihak.filter(info =>
+                    info.nama.toLowerCase().includes(kataKunciDirektori) ||
+                    info.keteranganList.some(ket => ket.includes(kataKunciDirektori))
+                )
+                : semuaPihak;
+
+            let html = `
+                <div class="relative flex items-center">
+                    <span class="absolute left-3 text-xs text-slate-400 pointer-events-none">🔎</span>
+                    <input type="text" id="inputCariDirektori" value="${kataKunciDirektori.replace(/"/g, '&quot;')}" oninput="aturPencarianDirektori(this.value)" placeholder="Cari nama pihak atau keterangan..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-500">
+                </div>
+            `;
+
+            if (pihakTersaring.length === 0) {
+                const pesan = kataKunciDirektori
+                    ? `Tidak ada pihak yang cocok dengan "${kataKunciDirektori}".`
+                    : 'Belum ada data pihak/pelanggan yang tercatat di akun ini.';
+                html += `<p class="text-center text-slate-400 italic py-6 text-xs">${pesan}</p>`;
+                container.innerHTML = html;
+                if (pertahankanFokusCari) {
+                    const inp = document.getElementById('inputCariDirektori');
+                    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+                }
                 return;
             }
 
-            let html = `
-                <p class="text-xs text-slate-500 mb-2">Klik nama pihak di bawah untuk melihat rekam jejak dan riwayat transaksinya:</p>
-                <div class="space-y-2">
+            html += `
+                <p class="text-xs text-slate-500">Klik nama pihak untuk melihat rincian transaksi dan riwayat cicilannya:</p>
+                <div class="space-y-2.5">
             `;
 
-            daftarNama.sort((a, b) => a.localeCompare(b, 'id')).forEach(nama => {
-                let info = petaPihak[nama];
+            pihakTersaring.forEach(info => {
+                const totalAwalGabungan = info.totalAwalPiutang + info.totalAwalHutang;
+                let labelBersih = 'Seimbang / Lunas';
+                let warnaBersih = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+                if (info.posisiBersih > 0) {
+                    labelBersih = `Piutang Bersih: ${formatRupiah(info.posisiBersih)}`;
+                    warnaBersih = 'text-rose-700 bg-rose-50 border-rose-200';
+                } else if (info.posisiBersih < 0) {
+                    labelBersih = `Hutang Bersih: ${formatRupiah(Math.abs(info.posisiBersih))}`;
+                    warnaBersih = 'text-blue-700 bg-blue-50 border-blue-200';
+                }
+
                 html += `
-                    <div onclick="bukaDetailPihak('${nama.replace(/'/g, "\\'")}')" class="bg-slate-50 hover:bg-blue-50/50 border border-slate-200 hover:border-blue-300 p-3.5 rounded-xl transition cursor-pointer flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <h4 class="font-bold text-slate-900 text-sm truncate">👤 ${nama}</h4>
-                            <p class="text-[11px] text-slate-500">${info.jumlahTransaksi} catatan transaksi</p>
+                    <div onclick="bukaDetailPihak('${info.nama.replace(/'/g, "\\'")}')" class="bg-slate-50 hover:bg-blue-50/50 border border-slate-200 hover:border-blue-300 p-3.5 rounded-xl transition cursor-pointer space-y-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate">👤 ${info.nama}</h4>
+                                <p class="text-[11px] text-slate-500">${info.jumlahTransaksi} transaksi • Awal: ${formatRupiah(totalAwalGabungan)} • Cicil: ${formatRupiah(info.totalCicil)}</p>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg border shrink-0 ${warnaBersih}">${labelBersih}</span>
                         </div>
-                        <div class="text-right shrink-0">
-                            ${info.totalPiutang > 0 ? `<div class="text-xs font-bold text-rose-600">Piutang: Rp ${info.totalPiutang.toLocaleString('id-ID')}</div>` : ''}
-                            ${info.totalHutang > 0 ? `<div class="text-xs font-bold text-blue-600">Hutang: Rp ${info.totalHutang.toLocaleString('id-ID')}</div>` : ''}
-                            ${info.totalPiutang === 0 && info.totalHutang === 0 ? `<div class="text-xs font-bold text-emerald-600">Semua Lunas</div>` : ''}
+                        <div class="flex flex-wrap gap-2 text-xs pt-1 border-t border-slate-200/70">
+                            <span class="font-semibold text-rose-700">Piutang Aktif: ${formatRupiah(info.totalPiutangAktif)}</span>
+                            <span class="text-slate-300">•</span>
+                            <span class="font-semibold text-blue-700">Hutang Aktif: ${formatRupiah(info.totalHutangAktif)}</span>
                         </div>
                     </div>
                 `;
@@ -1431,6 +1542,14 @@
 
             html += `</div>`;
             container.innerHTML = html;
+
+            if (pertahankanFokusCari) {
+                const inp = document.getElementById('inputCariDirektori');
+                if (inp) {
+                    inp.focus();
+                    inp.setSelectionRange(inp.value.length, inp.value.length);
+                }
+            }
         }
 
         function bukaDetailPihak(namaPihak) {
@@ -1442,10 +1561,35 @@
                 (item.Nama || "").trim().toLowerCase() === namaPihak.toLowerCase()
             );
 
+            let awalPiutang = 0, awalHutang = 0, sisaPiutang = 0, sisaHutang = 0, totalCicilPihak = 0;
+            transaksiPihak.forEach(item => {
+                const isLunas = String(item.Kategori || '').includes('Lunas');
+                const kategoriAsli = String(item.Kategori || '').replace(' Lunas', '');
+                const { totalCicil, jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
+                totalCicilPihak += totalCicil;
+                if (kategoriAsli === 'Piutang') {
+                    awalPiutang += jumlahAwal;
+                    if (!isLunas) sisaPiutang += sisa;
+                } else if (kategoriAsli === 'Hutang') {
+                    awalHutang += jumlahAwal;
+                    if (!isLunas) sisaHutang += sisa;
+                }
+            });
+            const posisiBersih = sisaPiutang - sisaHutang;
+            const teksPosisi = posisiBersih > 0
+                ? `Piutang Bersih ${formatRupiah(posisiBersih)}`
+                : (posisiBersih < 0 ? `Hutang Bersih ${formatRupiah(Math.abs(posisiBersih))}` : 'Seimbang / Lunas');
+
             let html = `
-                <button type="button" onclick="renderDaftarPihak()" class="text-xs font-bold text-blue-600 hover:underline mb-3 inline-flex items-center gap-1 cursor-pointer">
+                <button type="button" onclick="renderDaftarPihak()" class="text-xs font-bold text-blue-600 hover:underline mb-2 inline-flex items-center gap-1 cursor-pointer">
                     ← Kembali ke Daftar Pihak
                 </button>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div><span class="text-slate-500 block text-[10px]">Total Awal</span><span class="font-bold text-slate-900">${formatRupiah(awalPiutang + awalHutang)}</span></div>
+                    <div><span class="text-slate-500 block text-[10px]">Sudah Dicicil</span><span class="font-bold text-amber-700">${formatRupiah(totalCicilPihak)}</span></div>
+                    <div><span class="text-slate-500 block text-[10px]">Sisa Aktif</span><span class="font-bold text-rose-700">P: ${formatRupiah(sisaPiutang)}</span><span class="font-bold text-blue-700 block">H: ${formatRupiah(sisaHutang)}</span></div>
+                    <div><span class="text-slate-500 block text-[10px]">Posisi Bersih</span><span class="font-bold text-slate-900">${teksPosisi}</span></div>
+                </div>
                 <div class="space-y-3">
             `;
 
@@ -1453,7 +1597,7 @@
                 let isLunas = item.Kategori.includes('Lunas');
                 let kategoriAsli = item.Kategori.replace(' Lunas', '');
                 let tglFmt = formatTanggalIndo(item.Tanggal);
-                let riwayatCicil = ambilRiwayatCicilanTrx(item.ID);
+                const { riwayatCicil, jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
 
                 html += `
                     <div class="bg-white border ${isLunas ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-300'} p-3.5 rounded-xl shadow-xs space-y-2">
@@ -1461,9 +1605,13 @@
                             <span class="font-bold text-slate-800">📅 ${tglFmt} — <span class="bg-slate-100 px-2 py-0.5 rounded">${kategoriAsli}</span></span>
                             <span class="font-bold ${isLunas ? 'text-emerald-700' : 'text-rose-700'}">${isLunas ? 'Lunas' : 'Belum Lunas'}</span>
                         </div>
+                        <div class="flex justify-between items-center text-xs text-slate-600">
+                            <span>Nominal Awal:</span>
+                            <span class="font-semibold text-slate-800">${formatRupiah(jumlahAwal)}</span>
+                        </div>
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-slate-600 text-xs">Sisa Tagihan:</span>
-                            <span class="font-black text-slate-900">Rp ${Number(item.Jumlah).toLocaleString('id-ID')}</span>
+                            <span class="font-black text-slate-900">${formatRupiah(sisa)}</span>
                         </div>
                         ${item.Keterangan ? `<div class="text-xs text-slate-500 italic">Ket: ${item.Keterangan}</div>` : ''}
                 `;
