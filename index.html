@@ -60,6 +60,10 @@
                                 <div id="daftarPilihanAkun" class="space-y-1"></div>
                             </div>
                         </div>
+                        <button type="button" onclick="bukaModalAturPin()" class="w-full text-left px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition flex items-center justify-between gap-2 cursor-pointer">
+                            <span>🔐 Atur / Ubah PIN Akun</span>
+                            <span id="badgeStatusPinAkun" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Tanpa PIN</span>
+                        </button>
                         <button type="button" onclick="hapusAkunAktif()" class="w-full text-left px-3 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition flex items-center gap-2 cursor-pointer">
                             🗑️ Hapus Akun Ini
                         </button>
@@ -303,6 +307,49 @@
         </div>
     </div>
 
+    <!-- MODAL VERIFIKASI PIN AKUN -->
+    <div id="modalVerifikasiPin" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-300">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1">🔐 Verifikasi PIN Akun</h3>
+            <p id="deskripsiVerifikasiPin" class="text-xs text-slate-600 mb-4">Masukkan PIN untuk mengakses akun ini.</p>
+            <form id="formVerifikasiPin" onsubmit="prosesVerifikasiPin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Akun</label>
+                    <input type="password" id="inputPinVerifikasi" required placeholder="Masukkan PIN" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-600">
+                </div>
+                <div class="flex gap-2 justify-end pt-1">
+                    <button type="button" onclick="batalVerifikasiPin()" class="bg-white hover:bg-slate-100 text-slate-700 font-medium py-2 px-4 rounded-xl text-xs border border-slate-300 cursor-pointer">Batal</button>
+                    <button type="submit" id="btnSubmitVerifikasiPin" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-xl text-xs cursor-pointer">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ATUR / UBAH PIN AKUN -->
+    <div id="modalAturPin" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-300">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-200 mb-3">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">🔐 Atur / Ubah PIN Akun</h3>
+                <button type="button" onclick="tutupModalAturPin()" class="text-slate-600 hover:text-slate-900 font-bold text-base px-2 py-1 cursor-pointer">✕</button>
+            </div>
+            <p id="infoStatusAturPin" class="text-xs text-slate-600 mb-3"></p>
+            <form id="formAturPin" onsubmit="simpanPengaturanPin(event)" class="space-y-3">
+                <div id="wrapperPinLama">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Saat Ini</label>
+                    <input type="password" id="inputPinLama" placeholder="Masukkan PIN lama" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Baru (Kosongkan untuk menghapus PIN)</label>
+                    <input type="password" id="inputPinBaru" placeholder="Minimal 4 karakter" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-600">
+                </div>
+                <div class="flex gap-2 justify-end pt-1">
+                    <button type="button" onclick="tutupModalAturPin()" class="bg-white hover:bg-slate-100 text-slate-700 font-medium py-2 px-4 rounded-xl text-xs border border-slate-300 cursor-pointer">Batal</button>
+                    <button type="submit" id="btnSimpanPinAkun" class="bg-slate-900 hover:bg-black text-white font-semibold py-2 px-4 rounded-xl text-xs cursor-pointer">Simpan PIN</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL LAPORAN WHATSAPP -->
     <div id="modalLaporanWA" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-300 max-h-[90vh] overflow-y-auto space-y-4">
@@ -366,17 +413,193 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZQz-WhH-zNBPYPctoRoVCwxoxy9nSMFvVoBK4DVK_BlvdP1wApjrIS2poXzePHuscxQ/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyPd8fL2IGFBifUKUASDtswdThzDaLzpCak_Pk7lfiULg_pb-IKNdHSIjw3CijDPyezGQ/exec";
         const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
+        const PIN_SESI_STORAGE_KEY = 'pin_sesi_akun_piutang';
+        const DEFAULT_AKUN = "Pencatatan Piutang Toko";
         
         let seluruhTransaksi = [];
         let riwayatCicilanServer = {};
-        let akunAktif = localStorage.getItem(AKUN_STORAGE_KEY) || "Pencatatan Piutang Toko";
+        let statusPinAkun = {};
+        let akunAktif = localStorage.getItem(AKUN_STORAGE_KEY) || DEFAULT_AKUN;
         let statusFilter = 'Semua';
         let currentSort = localStorage.getItem('sort_setting_piutang') || 'date-desc';
         let idTrxDetailAktif = null;
         let itemTerpilihSet = new Set();
         let isModeEditSemua = false;
+        let pendingPinCallback = null;
+        let targetAkunVerifikasi = null;
+
+        function ambilPinSesi(namaAkun) {
+            try {
+                const map = JSON.parse(sessionStorage.getItem(PIN_SESI_STORAGE_KEY) || '{}');
+                return map[namaAkun] || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function simpanPinSesi(namaAkun, pin) {
+            try {
+                const map = JSON.parse(sessionStorage.getItem(PIN_SESI_STORAGE_KEY) || '{}');
+                if (pin) map[namaAkun] = pin;
+                else delete map[namaAkun];
+                sessionStorage.setItem(PIN_SESI_STORAGE_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function akunMemilikiPin(namaAkun) {
+            return Boolean(statusPinAkun && statusPinAkun[namaAkun]);
+        }
+
+        function mintaVerifikasiPinJikaPerlu(namaAkun, onSuccess) {
+            const target = namaAkun || akunAktif;
+            if (!akunMemilikiPin(target)) {
+                onSuccess('');
+                return;
+            }
+            const tersimpan = ambilPinSesi(target);
+            if (tersimpan) {
+                onSuccess(tersimpan);
+                return;
+            }
+            targetAkunVerifikasi = target;
+            pendingPinCallback = onSuccess;
+            document.getElementById('deskripsiVerifikasiPin').innerText = `Akun "${target}" dilindungi PIN. Masukkan PIN untuk melanjutkan.`;
+            document.getElementById('inputPinVerifikasi').value = '';
+            document.getElementById('modalVerifikasiPin').style.display = 'flex';
+            document.getElementById('inputPinVerifikasi').focus();
+        }
+
+        function batalVerifikasiPin() {
+            document.getElementById('modalVerifikasiPin').style.display = 'none';
+            pendingPinCallback = null;
+            targetAkunVerifikasi = null;
+        }
+
+        function prosesVerifikasiPin(e) {
+            e.preventDefault();
+            const pinInput = document.getElementById('inputPinVerifikasi').value.trim();
+            const target = targetAkunVerifikasi || akunAktif;
+            const cb = pendingPinCallback;
+            if (!pinInput || !target) return;
+
+            const btn = document.getElementById('btnSubmitVerifikasiPin');
+            btn.disabled = true;
+            btn.innerText = 'Memeriksa...';
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'cekPinAkun', akun: target, pin: pinInput })
+            })
+            .then(res => res.json())
+            .then(res => {
+                btn.disabled = false;
+                btn.innerText = 'Masuk';
+                if (res && res.valid) {
+                    simpanPinSesi(target, pinInput);
+                    document.getElementById('modalVerifikasiPin').style.display = 'none';
+                    pendingPinCallback = null;
+                    targetAkunVerifikasi = null;
+                    if (typeof cb === 'function') cb(pinInput);
+                } else {
+                    alert(res && res.message ? res.message : 'PIN salah.');
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerText = 'Masuk';
+                alert('Gagal memverifikasi PIN ke server.');
+            });
+        }
+
+        function bukaModalAturPin() {
+            document.getElementById('menuAksiAkun').classList.add('hidden');
+            const hasPin = akunMemilikiPin(akunAktif);
+            document.getElementById('infoStatusAturPin').innerText = hasPin
+                ? `Akun "${akunAktif}" saat ini sudah menggunakan PIN.`
+                : `Akun "${akunAktif}" belum menggunakan PIN.`;
+            document.getElementById('wrapperPinLama').style.display = hasPin ? 'block' : 'none';
+            document.getElementById('inputPinLama').value = ambilPinSesi(akunAktif);
+            document.getElementById('inputPinBaru').value = '';
+            document.getElementById('modalAturPin').style.display = 'flex';
+        }
+
+        function tutupModalAturPin() {
+            document.getElementById('modalAturPin').style.display = 'none';
+        }
+
+        function simpanPengaturanPin(e) {
+            e.preventDefault();
+            const hasPin = akunMemilikiPin(akunAktif);
+            const pinLama = document.getElementById('inputPinLama').value.trim();
+            const pinBaru = document.getElementById('inputPinBaru').value.trim();
+
+            if (hasPin && !pinLama) {
+                alert('Masukkan PIN saat ini terlebih dahulu.');
+                return;
+            }
+            if (pinBaru && pinBaru.length < 4) {
+                alert('PIN baru minimal 4 karakter.');
+                return;
+            }
+
+            const btn = document.getElementById('btnSimpanPinAkun');
+            btn.disabled = true;
+            btn.innerText = 'Menyimpan...';
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                    action: 'aturPinAkun',
+                    akun: akunAktif,
+                    pinLama: pinLama,
+                    pinBaru: pinBaru
+                })
+            })
+            .then(res => res.json())
+            .then(res => {
+                btn.disabled = false;
+                btn.innerText = 'Simpan PIN';
+                if (res && res.status === 'success') {
+                    statusPinAkun[akunAktif] = Boolean(res.hasPin);
+                    simpanPinSesi(akunAktif, res.hasPin ? pinBaru : '');
+                    tutupModalAturPin();
+                    perbaruiBadgePinAkun();
+                    alert(res.message || 'Pengaturan PIN berhasil disimpan.');
+                } else {
+                    alert(res && res.message ? res.message : 'Gagal memperbarui PIN.');
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerText = 'Simpan PIN';
+                alert('Gagal menyimpan pengaturan PIN.');
+            });
+        }
+
+        function perbaruiBadgePinAkun() {
+            const badge = document.getElementById('badgeStatusPinAkun');
+            if (!badge) return;
+            if (akunMemilikiPin(akunAktif)) {
+                badge.innerText = 'Aktif';
+                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold';
+            } else {
+                badge.innerText = 'Tanpa PIN';
+                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+            }
+        }
+
+        function tanganiResponMutasi(res) {
+            if (res && res.status === 'unauthorized') {
+                simpanPinSesi(akunAktif, '');
+                alert(res.message || 'PIN tidak valid. Silakan verifikasi ulang PIN akun.');
+                muatDataDariServer();
+                return false;
+            }
+            muatDataDariServer();
+            return true;
+        }
 
         function formatInputRupiah(input) {
             let angkaBersih = input.value.replace(/[^0-9]/g, '');
@@ -405,7 +628,6 @@
         }
 
         function bukaModalLaporanWA() {
-            const modeEl = document.getElementById('modeRentangWA');
             const tglMulaiEl = document.getElementById('tglMulaiWA');
             const tglAkhirEl = document.getElementById('tglAkhirWA');
             const hariIni = new Date().toISOString().split('T')[0];
@@ -446,7 +668,7 @@
             }
 
             const transaksiAkun = seluruhTransaksi.filter(
-                item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif
+                item => (item.Akun || DEFAULT_AKUN) === akunAktif
             ).filter(item => {
                 if (modeRentang !== 'rentang') return true;
                 const tglItem = ambilTanggalISO(item.Tanggal);
@@ -569,7 +791,7 @@
             if (!datalist) return;
 
             const transaksiAkunIni = seluruhTransaksi.filter(
-                item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif
+                item => (item.Akun || DEFAULT_AKUN) === akunAktif
             );
             const namaUnik = Array.from(new Set(
                 transaksiAkunIni
@@ -583,15 +805,17 @@
         }
 
         function bukaFormPiutang(jenis) {
-            tutupForm();
-            perbaruiAutocompleteNamaPihak();
-            const hariIni = new Date().toISOString().split('T')[0];
-            const el = document.getElementById(jenis === 'Piutang' ? 'containerFormPiutang' : 'containerFormHutang');
-            el.classList.remove('hidden');
-            if (!document.getElementById(jenis === 'Piutang' ? 'tanggalPiutang' : 'tanggalHutang').value) {
-                document.getElementById(jenis === 'Piutang' ? 'tanggalPiutang' : 'tanggalHutang').value = hariIni;
-            }
-            el.scrollIntoView({ behavior: 'smooth' });
+            mintaVerifikasiPinJikaPerlu(akunAktif, () => {
+                tutupForm();
+                perbaruiAutocompleteNamaPihak();
+                const hariIni = new Date().toISOString().split('T')[0];
+                const el = document.getElementById(jenis === 'Piutang' ? 'containerFormPiutang' : 'containerFormHutang');
+                el.classList.remove('hidden');
+                if (!document.getElementById(jenis === 'Piutang' ? 'tanggalPiutang' : 'tanggalHutang').value) {
+                    document.getElementById(jenis === 'Piutang' ? 'tanggalPiutang' : 'tanggalHutang').value = hariIni;
+                }
+                el.scrollIntoView({ behavior: 'smooth' });
+            });
         }
 
         function tutupForm() {
@@ -632,6 +856,7 @@
                         seluruhTransaksi = data;
                     } else if (data && typeof data === 'object') {
                         seluruhTransaksi = Array.isArray(data.transaksi) ? data.transaksi : [];
+                        statusPinAkun = (data.pinStatus && typeof data.pinStatus === 'object') ? data.pinStatus : {};
                         const grouped = {};
                         if (Array.isArray(data.riwayat)) {
                             data.riwayat.forEach(row => {
@@ -650,6 +875,7 @@
                         }
                         riwayatCicilanServer = grouped;
                     }
+                    perbaruiBadgePinAkun();
                     renderApp();
                     if (idTrxDetailAktif !== null) bukaDetailTransaksi(idTrxDetailAktif);
                 })
@@ -658,9 +884,10 @@
 
         function ambilDaftarAkunTersimpan() {
             let saved = localStorage.getItem('daftar_akun_piutang_online');
-            let daftarAkunSet = new Set(["Pencatatan Piutang Toko"]);
+            let daftarAkunSet = new Set([DEFAULT_AKUN]);
             if (saved) { try { JSON.parse(saved).forEach(a => daftarAkunSet.add(a)); } catch(e) {} }
             seluruhTransaksi.forEach(item => { if (item.Akun) daftarAkunSet.add(item.Akun); });
+            Object.keys(statusPinAkun || {}).forEach(a => { if (a) daftarAkunSet.add(a); });
             return Array.from(daftarAkunSet);
         }
 
@@ -671,6 +898,7 @@
         function renderApp() {
             document.getElementById('judulAkunAktif').innerText = akunAktif;
             document.getElementById('labelAkunDiMenu').innerText = akunAktif;
+            perbaruiBadgePinAkun();
             perbaruiAutocompleteNamaPihak();
 
             let daftarAkun = ambilDaftarAkunTersimpan();
@@ -680,10 +908,11 @@
             daftarPilihanAkunEl.innerHTML = '';
             daftarAkun.forEach(namaAkun => {
                 let isAktif = (namaAkun === akunAktif);
+                let locked = akunMemilikiPin(namaAkun);
                 let itemBtn = document.createElement('button');
                 itemBtn.type = 'button';
                 itemBtn.className = `w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer flex justify-between items-center ${isAktif ? 'bg-blue-100 text-blue-800 font-semibold' : 'text-slate-600 hover:bg-slate-100'}`;
-                itemBtn.innerHTML = `<span class="truncate">${namaAkun}</span><span class="text-blue-600 font-bold shrink-0">${isAktif ? ' ✓' : ''}</span>`;
+                itemBtn.innerHTML = `<span class="truncate">${locked ? '🔒 ' : ''}${namaAkun}</span><span class="text-blue-600 font-bold shrink-0">${isAktif ? ' ✓' : ''}</span>`;
                 itemBtn.onclick = () => { gantiAkun(namaAkun); document.getElementById('menuAksiAkun').classList.add('hidden'); };
                 daftarPilihanAkunEl.appendChild(itemBtn);
             });
@@ -695,7 +924,7 @@
             btnBuatAkunBaru.onclick = () => tambahBukuKasBaru();
             daftarPilihanAkunEl.appendChild(btnBuatAkunBaru);
 
-            let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif);
+            let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || DEFAULT_AKUN) === akunAktif);
             let totalPiutang = 0, totalHutang = 0;
             transaksiAkunIni.forEach(item => {
                 let jml = Number(item.Jumlah);
@@ -903,11 +1132,19 @@
             let target = seluruhTransaksi.find(t => String(t.ID) === String(idTrx));
             if (!target) return;
 
-            target.Tanggal = tgl; target.Nama = nama; target.Jumlah = jml; target.Keterangan = ket;
-            renderApp(); tutupModalDetailManual();
+            const akunTarget = target.Akun || akunAktif;
+            mintaVerifikasiPinJikaPerlu(akunTarget, (pin) => {
+                target.Tanggal = tgl; target.Nama = nama; target.Jumlah = jml; target.Keterangan = ket;
+                renderApp(); tutupModalDetailManual();
 
-            fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'editSemuaDetail', id: String(idTrx), tanggal: tgl, nama: nama, kategori: target.Kategori, jumlah: jml, keterangan: ket }) })
-            .then(() => muatDataDariServer()).catch(() => muatDataDariServer());
+                fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'editSemuaDetail', id: String(idTrx), tanggal: tgl, nama: nama, kategori: target.Kategori, jumlah: jml, keterangan: ket, pin: pin })
+                })
+                .then(res => res.json())
+                .then(res => tanganiResponMutasi(res))
+                .catch(() => muatDataDariServer());
+            });
         }
 
         function tutupModalDetailManual() {
@@ -916,10 +1153,12 @@
         }
 
         function bukaModalPelunasan(idTrx) {
-            document.getElementById('modalDetail').style.display = 'none';
-            document.getElementById('inputHiddenIdTrx').value = String(idTrx);
-            document.getElementById('tanggalPelunasanInput').value = new Date().toISOString().split('T')[0];
-            document.getElementById('modalPelunasan').style.display = 'flex';
+            mintaVerifikasiPinJikaPerlu(akunAktif, () => {
+                document.getElementById('modalDetail').style.display = 'none';
+                document.getElementById('inputHiddenIdTrx').value = String(idTrx);
+                document.getElementById('tanggalPelunasanInput').value = new Date().toISOString().split('T')[0];
+                document.getElementById('modalPelunasan').style.display = 'flex';
+            });
         }
 
         function tutupModalPelunasan() { document.getElementById('modalPelunasan').style.display = 'none'; }
@@ -930,40 +1169,56 @@
             let tglLunas = document.getElementById('tanggalPelunasanInput').value || new Date().toISOString().split('T')[0];
             tutupModalPelunasan();
 
-            if (idTrx === 'MASSAL') {
-                let daftarId = Array.from(itemTerpilihSet);
-                daftarId.forEach(id => {
-                    let t = seluruhTransaksi.find(tr => String(tr.ID) === String(id));
-                    if (t) t.Kategori = t.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
-                });
-                itemTerpilihSet.clear(); renderApp();
-                fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'editKategoriBatch', ids: daftarId, tanggalPelunasan: tglLunas }) })
-                .then(() => muatDataDariServer()).catch(() => muatDataDariServer());
-            } else {
-                let t = seluruhTransaksi.find(tr => String(tr.ID) === String(idTrx));
-                if (!t) return;
-                t.Kategori = t.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
-                renderApp();
-                fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'editKategori', id: String(idTrx), kategoriBaru: t.Kategori, tanggalPelunasan: tglLunas }) })
-                .then(() => muatDataDariServer()).catch(() => muatDataDariServer());
-            }
+            mintaVerifikasiPinJikaPerlu(akunAktif, (pin) => {
+                if (idTrx === 'MASSAL') {
+                    let daftarId = Array.from(itemTerpilihSet);
+                    daftarId.forEach(id => {
+                        let t = seluruhTransaksi.find(tr => String(tr.ID) === String(id));
+                        if (t) t.Kategori = t.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
+                    });
+                    itemTerpilihSet.clear(); renderApp();
+                    fetch(WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'editKategoriBatch', ids: daftarId, tanggalPelunasan: tglLunas, pin: pin })
+                    })
+                    .then(res => res.json())
+                    .then(res => tanganiResponMutasi(res))
+                    .catch(() => muatDataDariServer());
+                } else {
+                    let t = seluruhTransaksi.find(tr => String(tr.ID) === String(idTrx));
+                    if (!t) return;
+                    t.Kategori = t.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
+                    renderApp();
+                    fetch(WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'editKategori', id: String(idTrx), kategoriBaru: t.Kategori, tanggalPelunasan: tglLunas, pin: pin })
+                    })
+                    .then(res => res.json())
+                    .then(res => tanganiResponMutasi(res))
+                    .catch(() => muatDataDariServer());
+                }
+            });
         }
 
         function bukaModalPelunasanMassal() {
             if (itemTerpilihSet.size === 0) return;
-            document.getElementById('inputHiddenIdTrx').value = 'MASSAL';
-            document.getElementById('tanggalPelunasanInput').value = new Date().toISOString().split('T')[0];
-            document.getElementById('modalPelunasan').style.display = 'flex';
+            mintaVerifikasiPinJikaPerlu(akunAktif, () => {
+                document.getElementById('inputHiddenIdTrx').value = 'MASSAL';
+                document.getElementById('tanggalPelunasanInput').value = new Date().toISOString().split('T')[0];
+                document.getElementById('modalPelunasan').style.display = 'flex';
+            });
         }
 
         function bukaModalCicil(idTrx) {
-            document.getElementById('modalDetail').style.display = 'none';
-            document.getElementById('inputHiddenIdTrxCicil').value = String(idTrx);
-            document.getElementById('jumlahCicilanInput').value = '';
-            document.getElementById('tanggalCicilanInput').value = new Date().toISOString().split('T')[0];
-            let item = seluruhTransaksi.find(t => String(t.ID) === String(idTrx));
-            if (item) document.getElementById('infoSisaTagihan').innerText = `Sisa tagihan saat ini: Rp ${Number(item.Jumlah).toLocaleString('id-ID')}`;
-            document.getElementById('modalCicil').style.display = 'flex';
+            mintaVerifikasiPinJikaPerlu(akunAktif, () => {
+                document.getElementById('modalDetail').style.display = 'none';
+                document.getElementById('inputHiddenIdTrxCicil').value = String(idTrx);
+                document.getElementById('jumlahCicilanInput').value = '';
+                document.getElementById('tanggalCicilanInput').value = new Date().toISOString().split('T')[0];
+                let item = seluruhTransaksi.find(t => String(t.ID) === String(idTrx));
+                if (item) document.getElementById('infoSisaTagihan').innerText = `Sisa tagihan saat ini: Rp ${Number(item.Jumlah).toLocaleString('id-ID')}`;
+                document.getElementById('modalCicil').style.display = 'flex';
+            });
         }
 
         function tutupModalCicil() { document.getElementById('modalCicil').style.display = 'none'; }
@@ -978,27 +1233,31 @@
             let target = seluruhTransaksi.find(t => String(t.ID) === String(idTrx));
             if (!target) return;
 
-            let sisaBaru = Number(target.Jumlah) - Number(nominalCicil);
-            if (sisaBaru < 0) sisaBaru = 0;
+            mintaVerifikasiPinJikaPerlu(target.Akun || akunAktif, (pin) => {
+                let sisaBaru = Number(target.Jumlah) - Number(nominalCicil);
+                if (sisaBaru < 0) sisaBaru = 0;
 
-            target.Jumlah = sisaBaru;
-            if (sisaBaru === 0) target.Kategori = target.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
+                target.Jumlah = sisaBaru;
+                if (sisaBaru === 0) target.Kategori = target.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
 
-            let riwayatList = ambilRiwayatCicilanTrx(idTrx).slice();
-            const entry = { tanggal: tglCicil, nominal: Number(nominalCicil), sisa: sisaBaru };
-            riwayatList.push(entry);
-            localStorage.setItem('riwayat_cicil_' + idTrx, JSON.stringify(riwayatList));
-            if (!riwayatCicilanServer[String(idTrx)]) riwayatCicilanServer[String(idTrx)] = [];
-            riwayatCicilanServer[String(idTrx)].push(entry);
+                let riwayatList = ambilRiwayatCicilanTrx(idTrx).slice();
+                const entry = { tanggal: tglCicil, nominal: Number(nominalCicil), sisa: sisaBaru };
+                riwayatList.push(entry);
+                localStorage.setItem('riwayat_cicil_' + idTrx, JSON.stringify(riwayatList));
+                if (!riwayatCicilanServer[String(idTrx)]) riwayatCicilanServer[String(idTrx)] = [];
+                riwayatCicilanServer[String(idTrx)].push(entry);
 
-            tutupModalCicil();
-            renderApp();
+                tutupModalCicil();
+                renderApp();
 
-            fetch(WEB_APP_URL, {
-                method: 'POST',
-                body: JSON.stringify({ action: 'cicil', id: String(idTrx), nominalCicilan: nominalCicil, sisaJumlah: sisaBaru, tanggal: tglCicil })
-            })
-            .then(() => muatDataDariServer()).catch(() => muatDataDariServer());
+                fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'cicil', id: String(idTrx), nominalCicilan: nominalCicil, sisaJumlah: sisaBaru, tanggal: tglCicil, pin: pin })
+                })
+                .then(res => res.json())
+                .then(res => tanganiResponMutasi(res))
+                .catch(() => muatDataDariServer());
+            });
         }
 
         function simpanTransaksiOnline(event, kategori) {
@@ -1009,45 +1268,67 @@
             let ket = document.getElementById(kategori === 'Piutang' ? 'keteranganPiutang' : 'keteranganHutang').value;
             let btn = document.getElementById(kategori === 'Piutang' ? 'btnSubmitPiutang' : 'btnSubmitHutang');
 
-            btn.innerText = "Menyimpan..."; btn.disabled = true;
+            mintaVerifikasiPinJikaPerlu(akunAktif, (pin) => {
+                btn.innerText = "Menyimpan..."; btn.disabled = true;
 
-            fetch(WEB_APP_URL, {
-                method: 'POST',
-                body: JSON.stringify({ action: 'tambah', id: 'TRX-' + Date.now(), tanggal: tanggal, nama: nama, kategori: kategori, jumlah: rawJumlah, keterangan: ket, akun: akunAktif })
-            })
-            .then(() => {
-                btn.innerText = kategori === 'Piutang' ? "Simpan Piutang" : "Simpan Hutang";
-                btn.disabled = false;
-                document.getElementById(kategori === 'Piutang' ? 'formPiutang' : 'formHutang').reset();
-                tutupForm(); muatDataDariServer();
-            }).catch(() => { alert("Gagal menyimpan!"); btn.disabled = false; });
+                fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'tambah', id: 'TRX-' + Date.now(), tanggal: tanggal, nama: nama, kategori: kategori, jumlah: rawJumlah, keterangan: ket, akun: akunAktif, pin: pin })
+                })
+                .then(res => res.json())
+                .then(res => {
+                    btn.innerText = kategori === 'Piutang' ? "Simpan Piutang" : "Simpan Hutang";
+                    btn.disabled = false;
+                    if (res && res.status === 'unauthorized') {
+                        simpanPinSesi(akunAktif, '');
+                        alert(res.message || 'PIN akun salah.');
+                        return;
+                    }
+                    document.getElementById(kategori === 'Piutang' ? 'formPiutang' : 'formHutang').reset();
+                    tutupForm(); muatDataDariServer();
+                }).catch(() => { alert("Gagal menyimpan!"); btn.disabled = false; });
+            });
         }
 
         function hapusDataOnline(idTrx) {
             if(!confirm('Hapus transaksi ini secara permanen?')) return;
-            document.getElementById('modalDetail').style.display = 'none';
-            seluruhTransaksi = seluruhTransaksi.filter(t => String(t.ID) !== String(idTrx));
-            delete riwayatCicilanServer[String(idTrx)];
-            itemTerpilihSet.delete(idTrx); renderApp();
-            localStorage.removeItem('riwayat_cicil_' + idTrx);
+            mintaVerifikasiPinJikaPerlu(akunAktif, (pin) => {
+                document.getElementById('modalDetail').style.display = 'none';
+                seluruhTransaksi = seluruhTransaksi.filter(t => String(t.ID) !== String(idTrx));
+                delete riwayatCicilanServer[String(idTrx)];
+                itemTerpilihSet.delete(idTrx); renderApp();
+                localStorage.removeItem('riwayat_cicil_' + idTrx);
 
-            fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'hapus', id: String(idTrx) }) })
-            .then(() => muatDataDariServer()).catch(() => muatDataDariServer());
+                fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'hapus', id: String(idTrx), pin: pin })
+                })
+                .then(res => res.json())
+                .then(res => tanganiResponMutasi(res))
+                .catch(() => muatDataDariServer());
+            });
         }
 
         function hapusMassal() {
             if (itemTerpilihSet.size === 0) return;
             if (!confirm(`Hapus ${itemTerpilihSet.size} transaksi terpilih?`)) return;
-            let ids = Array.from(itemTerpilihSet);
-            seluruhTransaksi = seluruhTransaksi.filter(t => !ids.includes(String(t.ID)));
-            itemTerpilihSet.clear(); renderApp();
-            ids.forEach(id => {
-                delete riwayatCicilanServer[String(id)];
-                localStorage.removeItem('riwayat_cicil_' + id);
-            });
+            mintaVerifikasiPinJikaPerlu(akunAktif, (pin) => {
+                let ids = Array.from(itemTerpilihSet);
+                seluruhTransaksi = seluruhTransaksi.filter(t => !ids.includes(String(t.ID)));
+                itemTerpilihSet.clear(); renderApp();
+                ids.forEach(id => {
+                    delete riwayatCicilanServer[String(id)];
+                    localStorage.removeItem('riwayat_cicil_' + id);
+                });
 
-            fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'hapusBatch', ids: ids }) })
-            .then(() => muatDataDariServer()).catch(() => muatDataDariServer());
+                fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'hapusBatch', ids: ids, pin: pin })
+                })
+                .then(res => res.json())
+                .then(res => tanganiResponMutasi(res))
+                .catch(() => muatDataDariServer());
+            });
         }
 
         function toggleMenuAksiAkun(e) { e.stopPropagation(); document.getElementById('menuAksiAkun').classList.toggle('hidden'); }
@@ -1061,9 +1342,17 @@
         });
 
         function gantiAkun(namaBaru) {
-            akunAktif = namaBaru;
-            localStorage.setItem(AKUN_STORAGE_KEY, akunAktif);
-            statusFilter = 'Semua'; itemTerpilihSet.clear(); renderApp();
+            const terapkanAkun = () => {
+                akunAktif = namaBaru;
+                localStorage.setItem(AKUN_STORAGE_KEY, akunAktif);
+                statusFilter = 'Semua'; itemTerpilihSet.clear(); renderApp();
+            };
+
+            if (akunMemilikiPin(namaBaru) && !ambilPinSesi(namaBaru)) {
+                mintaVerifikasiPinJikaPerlu(namaBaru, terapkanAkun);
+            } else {
+                terapkanAkun();
+            }
         }
 
         function tambahBukuKasBaru() {
@@ -1077,7 +1366,7 @@
         }
 
         function hapusAkunAktif() {
-            if (confirm(`Hapus akun "${akunAktif}"?`)) gantiAkun("Pencatatan Piutang Toko");
+            if (confirm(`Hapus akun "${akunAktif}" dari daftar lokal?`)) gantiAkun(DEFAULT_AKUN);
         }
 
         function bukaModalDirektoriPihak() {
@@ -1093,7 +1382,7 @@
             document.getElementById('judulModalDirektori').innerText = "👥 Direktori Pihak / Pelanggan";
             let container = document.getElementById('isiDirektoriPihak');
             
-            let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif);
+            let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || DEFAULT_AKUN) === akunAktif);
             
             let petaPihak = {};
             transaksiAkunIni.forEach(item => {
@@ -1149,7 +1438,7 @@
             let container = document.getElementById('isiDirektoriPihak');
             
             let transaksiPihak = seluruhTransaksi.filter(item => 
-                (item.Akun || "Pencatatan Piutang Toko") === akunAktif && 
+                (item.Akun || DEFAULT_AKUN) === akunAktif && 
                 (item.Nama || "").trim().toLowerCase() === namaPihak.toLowerCase()
             );
 
@@ -1202,7 +1491,14 @@
             container.innerHTML = html;
         }
 
-        document.addEventListener("DOMContentLoaded", () => muatDataDariServer());
+        document.addEventListener("DOMContentLoaded", () => {
+            if (akunMemilikiPin(akunAktif) && !ambilPinSesi(akunAktif)) {
+                muatDataDariServer();
+                mintaVerifikasiPinJikaPerlu(akunAktif, () => renderApp());
+            } else {
+                muatDataDariServer();
+            }
+        });
     </script>
 </body>
 </html>
