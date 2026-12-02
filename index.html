@@ -33,6 +33,9 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans select-none antialiased">
 
+    <!-- Datalist Autocomplete Nama Pihak -->
+    <datalist id="daftarNamaPihak"></datalist>
+
     <!-- Container Utama -->
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-28">
         
@@ -98,11 +101,11 @@
         </div>
 
         <!-- TOMBOL MENU DIREKTORI PIHAK -->
-<div class="mb-5">
-    <button type="button" onclick="bukaModalDirektoriPihak()" class="w-full bg-slate-900 hover:bg-black active:scale-95 text-white font-semibold py-3 px-4 rounded-2xl text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-2 shadow-sm">
-        <span>👥</span> <span>Buku Direktori Pihak / Pelanggan</span>
-    </button>
-</div>
+        <div class="mb-5">
+            <button type="button" onclick="bukaModalDirektoriPihak()" class="w-full bg-slate-900 hover:bg-black active:scale-95 text-white font-semibold py-3 px-4 rounded-2xl text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-2 shadow-sm">
+                <span>👥</span> <span>Buku Direktori Pihak / Pelanggan</span>
+            </button>
+        </div>
 
         <!-- FORM: PIUTANG -->
         <div id="containerFormPiutang" class="hidden p-4 sm:p-6 shadow-xl mb-5 transition-all bg-rose-50 border-2 border-rose-600 rounded-2xl">
@@ -117,7 +120,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-800 mb-1">Nama Pihak / Debitur</label>
-                    <input type="text" id="namaPiutang" required placeholder="Contoh: Bpk. Budi" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm shadow-sm outline-none focus:border-rose-500">
+                    <input type="text" id="namaPiutang" list="daftarNamaPihak" autocomplete="off" required placeholder="Contoh: Bpk. Budi" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm shadow-sm outline-none focus:border-rose-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-800 mb-1">Nominal Piutang (Rp)</label>
@@ -147,7 +150,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-800 mb-1">Nama Pihak / Kreditur</label>
-                    <input type="text" id="namaHutang" required placeholder="Contoh: Supplier" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm shadow-sm outline-none focus:border-blue-500">
+                    <input type="text" id="namaHutang" list="daftarNamaPihak" autocomplete="off" required placeholder="Contoh: Supplier" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm shadow-sm outline-none focus:border-blue-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-800 mb-1">Nominal Hutang (Rp)</label>
@@ -297,22 +300,24 @@
     </div>
 
     <!-- MODAL DIREKTORI & PROFIL PIHAK -->
-<div id="modalDirektori" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-300 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-200">
-            <h3 id="judulModalDirektori" class="text-sm sm:text-base font-bold text-slate-900">👥 Direktori Pihak / Pelanggan</h3>
-            <button type="button" onclick="tutupModalDirektori()" class="text-slate-600 hover:text-slate-900 font-bold text-base px-2 py-1 cursor-pointer">✕</button>
+    <div id="modalDirektori" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-300 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-200">
+                <h3 id="judulModalDirektori" class="text-sm sm:text-base font-bold text-slate-900">👥 Direktori Pihak / Pelanggan</h3>
+                <button type="button" onclick="tutupModalDirektori()" class="text-slate-600 hover:text-slate-900 font-bold text-base px-2 py-1 cursor-pointer">✕</button>
+            </div>
+            <!-- Konten Direktori (Daftar Nama atau Detail Pihak) -->
+            <div id="isiDirektoriPihak" class="space-y-3"></div>
         </div>
-        <!-- Konten Direktori (Daftar Nama atau Detail Pihak) -->
-        <div id="isiDirektoriPihak" class="space-y-3"></div>
     </div>
-</div>
 
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZQz-WhH-zNBPYPctoRoVCwxoxy9nSMFvVoBK4DVK_BlvdP1wApjrIS2poXzePHuscxQ/exec";
+        const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
         
         let seluruhTransaksi = [];
-        let akunAktif = localStorage.getItem('akun_aktif_piutang_ online') || "Pencatatan Piutang Toko";
+        let riwayatCicilanServer = {};
+        let akunAktif = localStorage.getItem(AKUN_STORAGE_KEY) || "Pencatatan Piutang Toko";
         let statusFilter = 'Semua';
         let currentSort = localStorage.getItem('sort_setting_piutang') || 'date-desc';
         let idTrxDetailAktif = null;
@@ -332,8 +337,38 @@
             return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
         }
 
+        function ambilRiwayatCicilanTrx(idTrx) {
+            const key = 'riwayat_cicil_' + idTrx;
+            const localData = JSON.parse(localStorage.getItem(key) || '[]');
+            const serverData = riwayatCicilanServer[String(idTrx)];
+            if (Array.isArray(serverData) && serverData.length > 0) {
+                localStorage.setItem(key, JSON.stringify(serverData));
+                return serverData;
+            }
+            return localData;
+        }
+
+        function perbaruiAutocompleteNamaPihak() {
+            const datalist = document.getElementById('daftarNamaPihak');
+            if (!datalist) return;
+
+            const transaksiAkunIni = seluruhTransaksi.filter(
+                item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif
+            );
+            const namaUnik = Array.from(new Set(
+                transaksiAkunIni
+                    .map(item => (item.Nama || '').trim())
+                    .filter(Boolean)
+            )).sort((a, b) => a.localeCompare(b, 'id'));
+
+            datalist.innerHTML = namaUnik
+                .map(nama => `<option value="${nama.replace(/"/g, '&quot;')}"></option>`)
+                .join('');
+        }
+
         function bukaFormPiutang(jenis) {
             tutupForm();
+            perbaruiAutocompleteNamaPihak();
             const hariIni = new Date().toISOString().split('T')[0];
             const el = document.getElementById(jenis === 'Piutang' ? 'containerFormPiutang' : 'containerFormHutang');
             el.classList.remove('hidden');
@@ -377,7 +412,28 @@
             fetch(WEB_APP_URL + "?t=" + new Date().getTime())
                 .then(res => res.json())
                 .then(data => {
-                    seluruhTransaksi = data;
+                    if (Array.isArray(data)) {
+                        seluruhTransaksi = data;
+                    } else if (data && typeof data === 'object') {
+                        seluruhTransaksi = Array.isArray(data.transaksi) ? data.transaksi : [];
+                        const grouped = {};
+                        if (Array.isArray(data.riwayat)) {
+                            data.riwayat.forEach(row => {
+                                const trxId = String(row.ID_Transaksi || row.id || '').trim();
+                                if (!trxId) return;
+                                if (!grouped[trxId]) grouped[trxId] = [];
+                                grouped[trxId].push({
+                                    tanggal: row.TanggalCicilan || row.tanggal || '',
+                                    nominal: Number(row.NominalCicilan || row.nominal || 0),
+                                    sisa: Number(row.SisaSetelahCicil || row.sisa || 0)
+                                });
+                            });
+                            Object.keys(grouped).forEach(trxId => {
+                                localStorage.setItem('riwayat_cicil_' + trxId, JSON.stringify(grouped[trxId]));
+                            });
+                        }
+                        riwayatCicilanServer = grouped;
+                    }
                     renderApp();
                     if (idTrxDetailAktif !== null) bukaDetailTransaksi(idTrxDetailAktif);
                 })
@@ -399,6 +455,7 @@
         function renderApp() {
             document.getElementById('judulAkunAktif').innerText = akunAktif;
             document.getElementById('labelAkunDiMenu').innerText = akunAktif;
+            perbaruiAutocompleteNamaPihak();
 
             let daftarAkun = ambilDaftarAkunTersimpan();
             if (!daftarAkun.includes(akunAktif)) { daftarAkun.push(akunAktif); simpanDaftarAkunKeLocalStorage(daftarAkun); }
@@ -433,7 +490,6 @@
             document.getElementById('valTotalPiutangSaja').innerText = `Rp ${totalPiutang.toLocaleString('id-ID')}`;
             document.getElementById('valTotalHutangSaja').innerText = `Rp ${totalHutang.toLocaleString('id-ID')}`;
 
-            // Render Filter Buttons
             const filterContainer = document.getElementById('filterContainer');
             filterContainer.innerHTML = `
                 <button type="button" onclick="setFilter('Semua')" id="fSemua" class="py-1.5 px-3 rounded-xl text-[11px] transition cursor-pointer flex items-center gap-1 shadow-sm shrink-0 ${statusFilter === 'Semua' ? 'bg-slate-900 text-white font-bold border border-slate-900' : 'bg-white text-slate-700 border border-slate-300'}">📋 Semua</button>
@@ -477,7 +533,6 @@
                 let isChecked = itemTerpilihSet.has(item.ID);
                 let tglFmt = formatTanggalIndo(item.Tanggal);
 
-                // Desktop Row
                 let tr = document.createElement('tr');
                 tr.className = `${bgRowClass} transition-colors`;
                 tr.innerHTML = `
@@ -498,7 +553,6 @@
                 `;
                 tabelDesktop.appendChild(tr);
 
-                // Mobile Card
                 let card = document.createElement('div');
                 card.className = `${bgRowClass} p-3.5 flex flex-col gap-2 transition-colors border-b border-slate-200 last:border-none`;
                 card.innerHTML = `
@@ -564,13 +618,8 @@
             let wrapperRiwayat = document.getElementById('wrapperRiwayatCicilan');
             let listRiwayat = document.getElementById('daftarRiwayatCicilan');
 
-            // Ambil riwayat cicilan tersimpan dari local storage
-            let riwayatList = JSON.parse(localStorage.getItem('riwayat_cicil_' + item.ID) || '[]');
-            
-            // Hitung total cicilan yang sudah dibayarkan
+            let riwayatList = ambilRiwayatCicilanTrx(item.ID);
             let totalCicil = riwayatList.reduce((sum, r) => sum + Number(r.nominal), 0);
-            
-            // Tentukan jumlah awal (jika properti JumlahAwal ada di item, gunakan. Jika belum, fallback ke jumlah saat ini + total cicil)
             let jumlahAwal = item.JumlahAwal ? Number(item.JumlahAwal) : (Number(item.Jumlah) + totalCicil);
             let sisaTagihan = Number(item.Jumlah);
 
@@ -691,7 +740,6 @@
             document.getElementById('modalPelunasan').style.display = 'flex';
         }
 
-        // FUNGSI CICIL DENGAN RIWAYAT
         function bukaModalCicil(idTrx) {
             document.getElementById('modalDetail').style.display = 'none';
             document.getElementById('inputHiddenIdTrxCicil').value = String(idTrx);
@@ -720,10 +768,12 @@
             target.Jumlah = sisaBaru;
             if (sisaBaru === 0) target.Kategori = target.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
 
-            // Simpan riwayat ke localStorage per transaksi
-            let riwayatList = JSON.parse(localStorage.getItem('riwayat_cicil_' + idTrx) || '[]');
-            riwayatList.push({ tanggal: tglCicil, nominal: nominalCicil, sisa: sisaBaru });
+            let riwayatList = ambilRiwayatCicilanTrx(idTrx).slice();
+            const entry = { tanggal: tglCicil, nominal: Number(nominalCicil), sisa: sisaBaru };
+            riwayatList.push(entry);
             localStorage.setItem('riwayat_cicil_' + idTrx, JSON.stringify(riwayatList));
+            if (!riwayatCicilanServer[String(idTrx)]) riwayatCicilanServer[String(idTrx)] = [];
+            riwayatCicilanServer[String(idTrx)].push(entry);
 
             tutupModalCicil();
             renderApp();
@@ -739,7 +789,7 @@
             event.preventDefault();
             let rawJumlah = document.getElementById(kategori === 'Piutang' ? 'jumlahPiutang' : 'jumlahHutang').value.replace(/[^0-9]/g, '');
             let tanggal = document.getElementById(kategori === 'Piutang' ? 'tanggalPiutang' : 'tanggalHutang').value;
-            let nama = document.getElementById(kategori === 'Piutang' ? 'namaPiutang' : 'namaHutang').value;
+            let nama = document.getElementById(kategori === 'Piutang' ? 'namaPiutang' : 'namaHutang').value.trim();
             let ket = document.getElementById(kategori === 'Piutang' ? 'keteranganPiutang' : 'keteranganHutang').value;
             let btn = document.getElementById(kategori === 'Piutang' ? 'btnSubmitPiutang' : 'btnSubmitHutang');
 
@@ -761,6 +811,7 @@
             if(!confirm('Hapus transaksi ini secara permanen?')) return;
             document.getElementById('modalDetail').style.display = 'none';
             seluruhTransaksi = seluruhTransaksi.filter(t => String(t.ID) !== String(idTrx));
+            delete riwayatCicilanServer[String(idTrx)];
             itemTerpilihSet.delete(idTrx); renderApp();
             localStorage.removeItem('riwayat_cicil_' + idTrx);
 
@@ -774,7 +825,10 @@
             let ids = Array.from(itemTerpilihSet);
             seluruhTransaksi = seluruhTransaksi.filter(t => !ids.includes(String(t.ID)));
             itemTerpilihSet.clear(); renderApp();
-            ids.forEach(id => localStorage.removeItem('riwayat_cicil_' + id));
+            ids.forEach(id => {
+                delete riwayatCicilanServer[String(id)];
+                localStorage.removeItem('riwayat_cicil_' + id);
+            });
 
             fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'hapusBatch', ids: ids }) })
             .then(() => muatDataDariServer()).catch(() => muatDataDariServer());
@@ -792,7 +846,7 @@
 
         function gantiAkun(namaBaru) {
             akunAktif = namaBaru;
-            localStorage.setItem('akun_aktif_piutang_ online', akunAktif);
+            localStorage.setItem(AKUN_STORAGE_KEY, akunAktif);
             statusFilter = 'Semua'; itemTerpilihSet.clear(); renderApp();
         }
 
@@ -811,128 +865,126 @@
         }
 
         function bukaModalDirektoriPihak() {
-    renderDaftarPihak();
-    document.getElementById('modalDirektori').style.display = 'flex';
-}
-
-function tutupModalDirektori() {
-    document.getElementById('modalDirektori').style.display = 'none';
-}
-
-function renderDaftarPihak() {
-    document.getElementById('judulModalDirektori').innerText = "👥 Direktori Pihak / Pelanggan";
-    let container = document.getElementById('isiDirektoriPihak');
-    
-    // Ambil transaksi di akun aktif saja
-    let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif);
-    
-    // Kelompokkan data berdasarkan Nama Pihak (case-insensitive trim)
-    let petaPihak = {};
-    transaksiAkunIni.forEach(item => {
-        let namaPihak = (item.Nama || "").trim();
-        if (!namaPihak) return;
-        
-        if (!petaPihak[namaPihak]) {
-            petaPihak[namaPihak] = { totalPiutang: 0, totalHutang: 0, jumlahTransaksi: 0, listTrx: [] };
+            renderDaftarPihak();
+            document.getElementById('modalDirektori').style.display = 'flex';
         }
-        
-        petaPihak[namaPihak].jumlahTransaksi++;
-        petaPihak[namaPihak].listTrx.push(item);
-        
-        let jml = Number(item.Jumlah);
-        if (item.Kategori === 'Piutang') petaPihak[namaPihak].totalPiutang += jml;
-        else if (item.Kategori === 'Hutang') petaPihak[namaPihak].totalHutang += jml;
-    });
 
-    let daftarNama = Object.keys(petaPihak);
-    if (daftarNama.length === 0) {
-        container.innerHTML = `<p class="text-center text-slate-400 italic py-6 text-xs">Belum ada data pihak/pelanggan yang tercatat di akun ini.</p>`;
-        return;
-    }
+        function tutupModalDirektori() {
+            document.getElementById('modalDirektori').style.display = 'none';
+        }
 
-    let html = `
-        <p class="text-xs text-slate-500 mb-2">Klik nama pihak di bawah untuk melihat rekam jejak dan riwayat transaksinya:</p>
-        <div class="space-y-2">
-    `;
-
-    daftarNama.sort().forEach(nama => {
-        let info = petaPihak[nama];
-        html += `
-            <div onclick="bukaDetailPihak('${nama.replace(/'/g, "\\'")}')" class="bg-slate-50 hover:bg-blue-50/50 border border-slate-200 hover:border-blue-300 p-3.5 rounded-xl transition cursor-pointer flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <h4 class="font-bold text-slate-900 text-sm truncate">👤 ${nama}</h4>
-                    <p class="text-[11px] text-slate-500">${info.jumlahTransaksi} catatan transaksi</p>
-                </div>
-                <div class="text-right shrink-0">
-                    ${info.totalPiutang > 0 ? `<div class="text-xs font-bold text-rose-600">Piutang: Rp ${info.totalPiutang.toLocaleString('id-ID')}</div>` : ''}
-                    ${info.totalHutang > 0 ? `<div class="text-xs font-bold text-blue-600">Hutang: Rp ${info.totalHutang.toLocaleString('id-ID')}</div>` : ''}
-                    ${info.totalPiutang === 0 && info.totalHutang === 0 ? `<div class="text-xs font-bold text-emerald-600">Semua Lunas</div>` : ''}
-                </div>
-            </div>
-        `;
-    });
-
-    html += `</div>`;
-    container.innerHTML = html;
-}
-
-function bukaDetailPihak(namaPihak) {
-    document.getElementById('judulModalDirektori').innerText = `📂 Riwayat: ${namaPihak}`;
-    let container = document.getElementById('isiDirektoriPihak');
-    
-    let transaksiPihak = seluruhTransaksi.filter(item => 
-        (item.Akun || "Pencatatan Piutang Toko") === akunAktif && 
-        (item.Nama || "").trim().toLowerCase() === namaPihak.toLowerCase()
-    );
-
-    let html = `
-        <button type="button" onclick="renderDaftarPihak()" class="text-xs font-bold text-blue-600 hover:underline mb-3 inline-flex items-center gap-1 cursor-pointer">
-            ← Kembali ke Daftar Pihak
-        </button>
-        <div class="space-y-3">
-    `;
-
-    transaksiPihak.forEach(item => {
-        let isLunas = item.Kategori.includes('Lunas');
-        let kategoriAsli = item.Kategori.replace(' Lunas', '');
-        let tglFmt = formatTanggalIndo(item.Tanggal);
-        let riwayatCicil = JSON.parse(localStorage.getItem('riwayat_cicil_' + item.ID) || '[]');
-
-        html += `
-            <div class="bg-white border ${isLunas ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-300'} p-3.5 rounded-xl shadow-xs space-y-2">
-                <div class="flex justify-between items-center text-xs">
-                    <span class="font-bold text-slate-800">📅 ${tglFmt} — <span class="bg-slate-100 px-2 py-0.5 rounded">${kategoriAsli}</span></span>
-                    <span class="font-bold ${isLunas ? 'text-emerald-700' : 'text-rose-700'}">${isLunas ? 'Lunas' : 'Belum Lunas'}</span>
-                </div>
-                <div class="flex justify-between items-center text-sm">
-                    <span class="text-slate-600 text-xs">Sisa Tagihan:</span>
-                    <span class="font-black text-slate-900">Rp ${Number(item.Jumlah).toLocaleString('id-ID')}</span>
-                </div>
-                ${item.Keterangan ? `<div class="text-xs text-slate-500 italic">Ket: ${item.Keterangan}</div>` : ''}
-        `;
-
-        if (riwayatList = riwayatCicil.length > 0) {
-            html += `<div class="mt-2 pt-2 border-t border-slate-100 space-y-1"><p class="text-[10px] font-bold text-slate-400 uppercase">Riwayat Cicilan:</p>`;
-            riwayatCicil.forEach((r, idx) => {
-                html += `<div class="text-[11px] flex justify-between text-slate-600 bg-slate-50 px-2 py-1 rounded">
-                    <span>Cicil ke-${idx+1} (${formatTanggalIndo(r.tanggal)})</span>
-                    <span class="font-bold text-amber-600">+Rp ${Number(r.nominal).toLocaleString('id-ID')}</span>
-                </div>`;
+        function renderDaftarPihak() {
+            document.getElementById('judulModalDirektori').innerText = "👥 Direktori Pihak / Pelanggan";
+            let container = document.getElementById('isiDirektoriPihak');
+            
+            let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || "Pencatatan Piutang Toko") === akunAktif);
+            
+            let petaPihak = {};
+            transaksiAkunIni.forEach(item => {
+                let namaPihak = (item.Nama || "").trim();
+                if (!namaPihak) return;
+                
+                if (!petaPihak[namaPihak]) {
+                    petaPihak[namaPihak] = { totalPiutang: 0, totalHutang: 0, jumlahTransaksi: 0, listTrx: [] };
+                }
+                
+                petaPihak[namaPihak].jumlahTransaksi++;
+                petaPihak[namaPihak].listTrx.push(item);
+                
+                let jml = Number(item.Jumlah);
+                if (item.Kategori === 'Piutang') petaPihak[namaPihak].totalPiutang += jml;
+                else if (item.Kategori === 'Hutang') petaPihak[namaPihak].totalHutang += jml;
             });
+
+            let daftarNama = Object.keys(petaPihak);
+            if (daftarNama.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-400 italic py-6 text-xs">Belum ada data pihak/pelanggan yang tercatat di akun ini.</p>`;
+                return;
+            }
+
+            let html = `
+                <p class="text-xs text-slate-500 mb-2">Klik nama pihak di bawah untuk melihat rekam jejak dan riwayat transaksinya:</p>
+                <div class="space-y-2">
+            `;
+
+            daftarNama.sort((a, b) => a.localeCompare(b, 'id')).forEach(nama => {
+                let info = petaPihak[nama];
+                html += `
+                    <div onclick="bukaDetailPihak('${nama.replace(/'/g, "\\'")}')" class="bg-slate-50 hover:bg-blue-50/50 border border-slate-200 hover:border-blue-300 p-3.5 rounded-xl transition cursor-pointer flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-slate-900 text-sm truncate">👤 ${nama}</h4>
+                            <p class="text-[11px] text-slate-500">${info.jumlahTransaksi} catatan transaksi</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            ${info.totalPiutang > 0 ? `<div class="text-xs font-bold text-rose-600">Piutang: Rp ${info.totalPiutang.toLocaleString('id-ID')}</div>` : ''}
+                            ${info.totalHutang > 0 ? `<div class="text-xs font-bold text-blue-600">Hutang: Rp ${info.totalHutang.toLocaleString('id-ID')}</div>` : ''}
+                            ${info.totalPiutang === 0 && info.totalHutang === 0 ? `<div class="text-xs font-bold text-emerald-600">Semua Lunas</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
             html += `</div>`;
+            container.innerHTML = html;
         }
 
-        html += `
-                <div class="pt-2 flex justify-end gap-1.5 border-t border-slate-100">
-                    <button type="button" onclick="tutupModalDirektori(); bukaDetailTransaksi('${item.ID}')" class="bg-slate-800 hover:bg-black text-white text-[11px] font-bold px-3 py-1.5 rounded-lg cursor-pointer">Buka Detail Trx</button>
-                </div>
-            </div>
-        `;
-    });
+        function bukaDetailPihak(namaPihak) {
+            document.getElementById('judulModalDirektori').innerText = `📂 Riwayat: ${namaPihak}`;
+            let container = document.getElementById('isiDirektoriPihak');
+            
+            let transaksiPihak = seluruhTransaksi.filter(item => 
+                (item.Akun || "Pencatatan Piutang Toko") === akunAktif && 
+                (item.Nama || "").trim().toLowerCase() === namaPihak.toLowerCase()
+            );
 
-    html += `</div>`;
-    container.innerHTML = html;
-}
+            let html = `
+                <button type="button" onclick="renderDaftarPihak()" class="text-xs font-bold text-blue-600 hover:underline mb-3 inline-flex items-center gap-1 cursor-pointer">
+                    ← Kembali ke Daftar Pihak
+                </button>
+                <div class="space-y-3">
+            `;
+
+            transaksiPihak.forEach(item => {
+                let isLunas = item.Kategori.includes('Lunas');
+                let kategoriAsli = item.Kategori.replace(' Lunas', '');
+                let tglFmt = formatTanggalIndo(item.Tanggal);
+                let riwayatCicil = ambilRiwayatCicilanTrx(item.ID);
+
+                html += `
+                    <div class="bg-white border ${isLunas ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-300'} p-3.5 rounded-xl shadow-xs space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-800">📅 ${tglFmt} — <span class="bg-slate-100 px-2 py-0.5 rounded">${kategoriAsli}</span></span>
+                            <span class="font-bold ${isLunas ? 'text-emerald-700' : 'text-rose-700'}">${isLunas ? 'Lunas' : 'Belum Lunas'}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-600 text-xs">Sisa Tagihan:</span>
+                            <span class="font-black text-slate-900">Rp ${Number(item.Jumlah).toLocaleString('id-ID')}</span>
+                        </div>
+                        ${item.Keterangan ? `<div class="text-xs text-slate-500 italic">Ket: ${item.Keterangan}</div>` : ''}
+                `;
+
+                if (riwayatCicil.length > 0) {
+                    html += `<div class="mt-2 pt-2 border-t border-slate-100 space-y-1"><p class="text-[10px] font-bold text-slate-400 uppercase">Riwayat Cicilan:</p>`;
+                    riwayatCicil.forEach((r, idx) => {
+                        html += `<div class="text-[11px] flex justify-between text-slate-600 bg-slate-50 px-2 py-1 rounded">
+                            <span>Cicil ke-${idx+1} (${formatTanggalIndo(r.tanggal)})</span>
+                            <span class="font-bold text-amber-600">+Rp ${Number(r.nominal).toLocaleString('id-ID')}</span>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                }
+
+                html += `
+                        <div class="pt-2 flex justify-end gap-1.5 border-t border-slate-100">
+                            <button type="button" onclick="tutupModalDirektori(); bukaDetailTransaksi('${item.ID}')" class="bg-slate-800 hover:bg-black text-white text-[11px] font-bold px-3 py-1.5 rounded-lg cursor-pointer">Buka Detail Trx</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
 
         document.addEventListener("DOMContentLoaded", () => muatDataDariServer());
     </script>
