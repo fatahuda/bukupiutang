@@ -392,21 +392,42 @@
             </div>
 
             <div class="space-y-3 text-xs sm:text-sm">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Laporan</label>
-                    <select id="jenisLaporanWA" onchange="perbaruiPreviewLaporanWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
-                        <option value="piutang">Laporan Seluruh Piutang</option>
-                        <option value="hutang">Laporan Seluruh Hutang</option>
-                        <option value="semua">Laporan Seluruh Hutang & Piutang</option>
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Laporan</label>
+                        <select id="jenisLaporanWA" onchange="perbaruiPreviewLaporanWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                            <option value="piutang">Seluruh Piutang</option>
+                            <option value="hutang">Seluruh Hutang</option>
+                            <option value="semua">Hutang & Piutang</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Transaksi</label>
+                        <select id="statusLaporanWA" onchange="perbaruiPreviewLaporanWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                            <option value="belum_lunas">Belum Lunas Saja</option>
+                            <option value="termasuk_lunas">Termasuk Lunas</option>
+                            <option value="hanya_lunas">Hanya Lunas</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Rentang Waktu</label>
-                    <select id="modeRentangWA" onchange="toggleRentangTanggalWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
-                        <option value="semua">Semua Hari & Bulan</option>
-                        <option value="rentang">Pilih Rentang Hari & Bulan</option>
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Rincian</label>
+                        <select id="rincianLaporanWA" onchange="perbaruiPreviewLaporanWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                            <option value="ringkas">Ringkas per Pihak</option>
+                            <option value="rinci">Rinci per Transaksi (Ada Tanggal)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rentang Waktu</label>
+                        <select id="modeRentangWA" onchange="toggleRentangTanggalWA()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-600">
+                            <option value="semua">Semua Hari & Bulan</option>
+                            <option value="rentang">Pilih Rentang Hari & Bulan</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div id="wrapperRentangTanggalWA" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -422,7 +443,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Format Pesan WA</label>
-                    <textarea id="teksPreviewWA" rows="10" readonly class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono leading-relaxed text-slate-800 select-all"></textarea>
+                    <textarea id="teksPreviewWA" rows="11" readonly class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono leading-relaxed text-slate-800 select-all"></textarea>
                 </div>
             </div>
 
@@ -961,6 +982,8 @@
 
         function susunTeksLaporanWA() {
             const jenis = document.getElementById('jenisLaporanWA').value;
+            const modeStatus = document.getElementById('statusLaporanWA').value;
+            const modeRincian = document.getElementById('rincianLaporanWA').value;
             const modeRentang = document.getElementById('modeRentangWA').value;
             let tglMulai = document.getElementById('tglMulaiWA').value;
             let tglAkhir = document.getElementById('tglAkhirWA').value;
@@ -980,32 +1003,58 @@
                 if (tglMulai && tglItem < tglMulai) return false;
                 if (tglAkhir && tglItem > tglAkhir) return false;
                 return true;
+            }).filter(item => {
+                const isLunas = String(item.Kategori || '').includes('Lunas');
+                if (modeStatus === 'belum_lunas') return !isLunas;
+                if (modeStatus === 'hanya_lunas') return isLunas;
+                return true;
             });
 
             const rekapPiutang = {};
             const rekapHutang = {};
+            const detailPiutang = [];
+            const detailHutang = [];
             let totalPiutang = 0;
             let totalHutang = 0;
 
             transaksiAkun.forEach(item => {
                 const kat = String(item.Kategori || '');
-                if (kat.includes('Lunas')) return;
-
+                const isLunas = kat.includes('Lunas');
+                const katDasar = kat.replace(' Lunas', '');
                 const nama = String(item.Nama || '').trim() || 'Tanpa Nama';
-                const jumlah = Number(item.Jumlah) || 0;
+                const { jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
+                const nilaiTampil = modeStatus === 'hanya_lunas' ? jumlahAwal : sisa;
 
-                if (kat === 'Piutang') {
-                    totalPiutang += jumlah;
-                    rekapPiutang[nama] = (rekapPiutang[nama] || 0) + jumlah;
-                } else if (kat === 'Hutang') {
-                    totalHutang += jumlah;
-                    rekapHutang[nama] = (rekapHutang[nama] || 0) + jumlah;
+                if (katDasar === 'Piutang') {
+                    totalPiutang += nilaiTampil;
+                    rekapPiutang[nama] = (rekapPiutang[nama] || 0) + nilaiTampil;
+                    detailPiutang.push({
+                        tanggal: item.Tanggal,
+                        nama,
+                        nominal: nilaiTampil,
+                        keterangan: item.Keterangan || '',
+                        isLunas
+                    });
+                } else if (katDasar === 'Hutang') {
+                    totalHutang += nilaiTampil;
+                    rekapHutang[nama] = (rekapHutang[nama] || 0) + nilaiTampil;
+                    detailHutang.push({
+                        tanggal: item.Tanggal,
+                        nama,
+                        nominal: nilaiTampil,
+                        keterangan: item.Keterangan || '',
+                        isLunas
+                    });
                 }
             });
 
             const judulJenis = jenis === 'piutang'
                 ? 'LAPORAN PIUTANG'
                 : (jenis === 'hutang' ? 'LAPORAN HUTANG' : 'LAPORAN HUTANG & PIUTANG');
+
+            const labelStatus = modeStatus === 'belum_lunas'
+                ? 'Belum Lunas'
+                : (modeStatus === 'hanya_lunas' ? 'Lunas' : 'Semua Status');
 
             const labelPeriode = modeRentang === 'rentang'
                 ? `${formatTanggalIndo(tglMulai)} s.d. ${formatTanggalIndo(tglAkhir)}`
@@ -1014,30 +1063,49 @@
             const baris = [
                 `*${judulJenis}*`,
                 `Akun: ${akunAktif}`,
+                `Status: ${labelStatus}`,
                 `Periode: ${labelPeriode}`,
                 ``
             ];
 
-            const tambahDaftarPihak = (labelTotal, totalNilai, petaPihak) => {
+            const tambahBlok = (labelTotal, totalNilai, petaPihak, listRinci) => {
                 baris.push(`${labelTotal}: *${formatRupiah(totalNilai)}*`);
-                const daftarNama = Object.keys(petaPihak).sort((a, b) => a.localeCompare(b, 'id'));
-                if (daftarNama.length === 0) {
-                    baris.push(`- Tidak ada data`);
+                if (modeRincian === 'rinci') {
+                    if (listRinci.length === 0) {
+                        baris.push(`- Tidak ada data`);
+                    } else {
+                        const urutRinci = [...listRinci].sort((a, b) =>
+                            ambilTanggalISO(a.tanggal).localeCompare(ambilTanggalISO(b.tanggal))
+                        );
+                        urutRinci.forEach(tr => {
+                            const tglLabel = formatTanggalIndo(tr.tanggal);
+                            const ketLabel = tr.keterangan ? ` (${tr.keterangan})` : '';
+                            const statusLabel = modeStatus === 'termasuk_lunas'
+                                ? (tr.isLunas ? ' [Lunas]' : ' [Belum Lunas]')
+                                : '';
+                            baris.push(`- [${tglLabel}] ${tr.nama}: ${formatRupiah(tr.nominal)}${ketLabel}${statusLabel}`);
+                        });
+                    }
                 } else {
-                    daftarNama.forEach(nama => {
-                        baris.push(`- ${nama}: ${formatRupiah(petaPihak[nama])}`);
-                    });
+                    const daftarNama = Object.keys(petaPihak).sort((a, b) => a.localeCompare(b, 'id'));
+                    if (daftarNama.length === 0) {
+                        baris.push(`- Tidak ada data`);
+                    } else {
+                        daftarNama.forEach(nama => {
+                            baris.push(`- ${nama}: ${formatRupiah(petaPihak[nama])}`);
+                        });
+                    }
                 }
             };
 
             if (jenis === 'piutang') {
-                tambahDaftarPihak('Total Piutang', totalPiutang, rekapPiutang);
+                tambahBlok('Total Piutang', totalPiutang, rekapPiutang, detailPiutang);
             } else if (jenis === 'hutang') {
-                tambahDaftarPihak('Total Hutang', totalHutang, rekapHutang);
+                tambahBlok('Total Hutang', totalHutang, rekapHutang, detailHutang);
             } else {
-                tambahDaftarPihak('Total Piutang', totalPiutang, rekapPiutang);
+                tambahBlok('Total Piutang', totalPiutang, rekapPiutang, detailPiutang);
                 baris.push(``);
-                tambahDaftarPihak('Total Hutang', totalHutang, rekapHutang);
+                tambahBlok('Total Hutang', totalHutang, rekapHutang, detailHutang);
             }
 
             return baris.join('\n').trim();
@@ -1967,21 +2035,46 @@
             }
         }
 
-        function bukaDetailPihak(namaPihak) {
-            document.getElementById('judulModalDirektori').innerText = `📂 Riwayat: ${namaPihak}`;
-            let container = document.getElementById('isiDirektoriPihak');
-            
-            let transaksiPihak = seluruhTransaksi.filter(item => 
-                (item.Akun || DEFAULT_AKUN) === akunAktif && 
+        function susunRingkasanPihakWA(namaPihak, dataPihak) {
+            const baris = [
+                `*RINGKASAN PIHAK: ${namaPihak}*`,
+                `Akun: ${akunAktif}`,
+                `Total Awal: ${formatRupiah(dataPihak.awalPiutang + dataPihak.awalHutang)}`,
+                `Sudah Dicicil: ${formatRupiah(dataPihak.totalCicilPihak)}`,
+                `Piutang Aktif: *${formatRupiah(dataPihak.sisaPiutang)}*`,
+                `Hutang Aktif: *${formatRupiah(dataPihak.sisaHutang)}*`,
+                `Posisi Bersih: *${dataPihak.teksPosisi}*`
+            ];
+
+            const aktifTrx = dataPihak.transaksiPihak.filter(t => !String(t.Kategori || '').includes('Lunas'));
+            if (aktifTrx.length > 0) {
+                baris.push(``);
+                baris.push(`*Tagihan Aktif:*`);
+                aktifTrx.forEach(tr => {
+                    const katDasar = String(tr.Kategori || '').replace(' Lunas', '');
+                    const ketLabel = tr.Keterangan ? ` (${tr.Keterangan})` : '';
+                    baris.push(`- [${formatTanggalIndo(tr.Tanggal)}] ${katDasar}: ${formatRupiah(tr.Jumlah)}${ketLabel}`);
+                });
+            }
+
+            return baris.join('\n').trim();
+        }
+
+        function ambilDataDetailPihak(namaPihak) {
+            const transaksiPihak = seluruhTransaksi.filter(item =>
+                (item.Akun || DEFAULT_AKUN) === akunAktif &&
                 (item.Nama || "").trim().toLowerCase() === namaPihak.toLowerCase()
             );
 
             let awalPiutang = 0, awalHutang = 0, sisaPiutang = 0, sisaHutang = 0, totalCicilPihak = 0;
+            const cicilanGabungan = [];
+
             transaksiPihak.forEach(item => {
                 const isLunas = String(item.Kategori || '').includes('Lunas');
                 const kategoriAsli = String(item.Kategori || '').replace(' Lunas', '');
-                const { totalCicil, jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
+                const { riwayatCicil, totalCicil, jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
                 totalCicilPihak += totalCicil;
+
                 if (kategoriAsli === 'Piutang') {
                     awalPiutang += jumlahAwal;
                     if (!isLunas) sisaPiutang += sisa;
@@ -1989,24 +2082,121 @@
                     awalHutang += jumlahAwal;
                     if (!isLunas) sisaHutang += sisa;
                 }
+
+                riwayatCicil.forEach(r => {
+                    cicilanGabungan.push({
+                        tanggal: r.tanggal || item.Tanggal || '',
+                        nominal: Number(r.nominal || 0),
+                        kategori: kategoriAsli,
+                        keterangan: item.Keterangan || '',
+                        trxId: item.ID
+                    });
+                });
             });
+
+            cicilanGabungan.sort((a, b) => ambilTanggalISO(a.tanggal).localeCompare(ambilTanggalISO(b.tanggal)));
+
             const posisiBersih = sisaPiutang - sisaHutang;
             const teksPosisi = posisiBersih > 0
                 ? `Piutang Bersih ${formatRupiah(posisiBersih)}`
                 : (posisiBersih < 0 ? `Hutang Bersih ${formatRupiah(Math.abs(posisiBersih))}` : 'Seimbang / Lunas');
 
+            return {
+                transaksiPihak,
+                awalPiutang,
+                awalHutang,
+                sisaPiutang,
+                sisaHutang,
+                totalCicilPihak,
+                cicilanGabungan,
+                posisiBersih,
+                teksPosisi
+            };
+        }
+
+        async function salinRingkasanPihak(namaPihak) {
+            const dataPihak = ambilDataDetailPihak(namaPihak);
+            const teks = susunRingkasanPihakWA(namaPihak, dataPihak);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(teks);
+                    await tampilkanAlert(`Ringkasan "${namaPihak}" berhasil disalin ke clipboard.`, 'Berhasil Disalin', '📋');
+                    return;
+                } catch (e) {}
+            }
+            const helper = document.createElement('textarea');
+            helper.value = teks;
+            document.body.appendChild(helper);
+            helper.select();
+            document.execCommand('copy');
+            document.body.removeChild(helper);
+            await tampilkanAlert(`Ringkasan "${namaPihak}" berhasil disalin.`, 'Berhasil Disalin', '📋');
+        }
+
+        function kirimRingkasanPihakWA(namaPihak) {
+            const dataPihak = ambilDataDetailPihak(namaPihak);
+            const teks = susunRingkasanPihakWA(namaPihak, dataPihak);
+            const url = `https://wa.me/?text=${encodeURIComponent(teks)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function bukaDetailPihak(namaPihak) {
+            document.getElementById('judulModalDirektori').innerText = `📂 Riwayat: ${namaPihak}`;
+            let container = document.getElementById('isiDirektoriPihak');
+
+            const {
+                transaksiPihak,
+                awalPiutang,
+                awalHutang,
+                sisaPiutang,
+                sisaHutang,
+                totalCicilPihak,
+                cicilanGabungan,
+                teksPosisi
+            } = ambilDataDetailPihak(namaPihak);
+
+            const namaAman = namaPihak.replace(/'/g, "\\'");
+
             let html = `
-                <button type="button" onclick="renderDaftarPihak()" class="text-xs font-bold text-blue-600 hover:underline mb-2 inline-flex items-center gap-1 cursor-pointer">
-                    ← Kembali ke Daftar Pihak
-                </button>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <button type="button" onclick="renderDaftarPihak()" class="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                        ← Kembali ke Daftar Pihak
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="salinRingkasanPihak('${namaAman}')" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">📋 Salin Ringkasan</button>
+                        <button type="button" onclick="kirimRingkasanPihakWA('${namaAman}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">💬 Kirim WA</button>
+                    </div>
+                </div>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                     <div><span class="text-slate-500 block text-[10px]">Total Awal</span><span class="font-bold text-slate-900">${formatRupiah(awalPiutang + awalHutang)}</span></div>
                     <div><span class="text-slate-500 block text-[10px]">Sudah Dicicil</span><span class="font-bold text-amber-700">${formatRupiah(totalCicilPihak)}</span></div>
                     <div><span class="text-slate-500 block text-[10px]">Sisa Aktif</span><span class="font-bold text-rose-700">P: ${formatRupiah(sisaPiutang)}</span><span class="font-bold text-blue-700 block">H: ${formatRupiah(sisaHutang)}</span></div>
                     <div><span class="text-slate-500 block text-[10px]">Posisi Bersih</span><span class="font-bold text-slate-900">${teksPosisi}</span></div>
                 </div>
-                <div class="space-y-3">
             `;
+
+            if (cicilanGabungan.length > 0) {
+                html += `
+                    <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 mb-3 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-amber-900">📜 Riwayat Cicilan Gabungan (Kronologis)</span>
+                            <span class="font-bold text-amber-800">${formatRupiah(totalCicilPihak)}</span>
+                        </div>
+                        <div class="space-y-1 max-h-36 overflow-y-auto">
+                `;
+                cicilanGabungan.forEach((c, idx) => {
+                    const ketInfo = c.keterangan ? ` • ${c.keterangan}` : '';
+                    html += `
+                        <div class="bg-white/90 border border-amber-100 px-2.5 py-1.5 rounded-lg flex justify-between items-center text-[11px]">
+                            <span class="text-slate-700 truncate pr-2">#${idx + 1} • ${formatTanggalIndo(c.tanggal)} (${c.kategori}${ketInfo})</span>
+                            <span class="font-bold text-amber-700 shrink-0">+${formatRupiah(c.nominal)}</span>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+            }
+
+            html += `<div class="space-y-3">`;
 
             transaksiPihak.forEach(item => {
                 let isLunas = item.Kategori.includes('Lunas');
