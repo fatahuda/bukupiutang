@@ -501,10 +501,12 @@
         const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
         const PIN_SESI_STORAGE_KEY = 'pin_sesi_akun_piutang';
         const ANTREAN_GAGAL_STORAGE_KEY = 'antrean_gagal_simpan_piutang_v1';
+        const DURASI_SESI_PIN_MS = 30 * 60 * 1000; // Batas waktu sesi PIN: 30 menit
         const DEFAULT_AKUN = "Pencatatan Piutang Toko";
         
         let seluruhTransaksi = [];
         let riwayatCicilanServer = {};
+        let sudahSinkronServer = false;
         let statusPinAkun = {};
         let akunAktif = localStorage.getItem(AKUN_STORAGE_KEY) || DEFAULT_AKUN;
         let statusFilter = 'Semua';
@@ -654,7 +656,7 @@
             if (!item) return false;
 
             const akunTerkait = item.payload && item.payload.akun ? item.payload.akun : akunAktif;
-            let pinDipakai = (item.payload && item.payload.pin) || ambilPinSesi(akunTerkait) || '';
+            let pinDipakai = ambilPinSesi(akunTerkait) || (item.payload && item.payload.pin) || '';
 
             if (item.butuhPin || (akunMemilikiPin(akunTerkait) && !pinDipakai)) {
                 if (opsi.otomatis) return false;
@@ -1225,7 +1227,23 @@
         function ambilPinSesi(namaAkun) {
             try {
                 const map = JSON.parse(sessionStorage.getItem(PIN_SESI_STORAGE_KEY) || '{}');
-                return map[namaAkun] || '';
+                const entry = map[namaAkun];
+                if (!entry) return '';
+
+                if (typeof entry === 'string') {
+                    return entry;
+                }
+
+                if (entry && typeof entry === 'object') {
+                    const sekarang = Date.now();
+                    if (!entry.expiresAt || sekarang > Number(entry.expiresAt)) {
+                        delete map[namaAkun];
+                        sessionStorage.setItem(PIN_SESI_STORAGE_KEY, JSON.stringify(map));
+                        return '';
+                    }
+                    return entry.pin || '';
+                }
+                return '';
             } catch (e) {
                 return '';
             }
@@ -1234,8 +1252,14 @@
         function simpanPinSesi(namaAkun, pin) {
             try {
                 const map = JSON.parse(sessionStorage.getItem(PIN_SESI_STORAGE_KEY) || '{}');
-                if (pin) map[namaAkun] = pin;
-                else delete map[namaAkun];
+                if (pin) {
+                    map[namaAkun] = {
+                        pin: pin,
+                        expiresAt: Date.now() + DURASI_SESI_PIN_MS
+                    };
+                } else {
+                    delete map[namaAkun];
+                }
                 sessionStorage.setItem(PIN_SESI_STORAGE_KEY, JSON.stringify(map));
             } catch (e) {}
         }
@@ -1252,12 +1276,13 @@
             }
             const tersimpan = ambilPinSesi(target);
             if (tersimpan) {
+                simpanPinSesi(target, tersimpan);
                 onSuccess(tersimpan);
                 return;
             }
             targetAkunVerifikasi = target;
             pendingPinCallback = onSuccess;
-            document.getElementById('deskripsiVerifikasiPin').innerText = `Akun "${target}" dilindungi PIN. Masukkan PIN untuk melanjutkan.`;
+            document.getElementById('deskripsiVerifikasiPin').innerText = `Sesi PIN untuk akun "${target}" kosong atau sudah berakhir (30 menit). Masukkan PIN untuk melanjutkan.`;
             document.getElementById('inputPinVerifikasi').value = '';
             document.getElementById('modalVerifikasiPin').style.display = 'flex';
             document.getElementById('inputPinVerifikasi').focus();
@@ -1309,7 +1334,7 @@
             document.getElementById('menuAksiAkun').classList.add('hidden');
             const hasPin = akunMemilikiPin(akunAktif);
             document.getElementById('infoStatusAturPin').innerText = hasPin
-                ? `Akun "${akunAktif}" saat ini sudah menggunakan PIN.`
+                ? `Akun "${akunAktif}" saat ini sudah menggunakan PIN (sesi aktif 30 menit).`
                 : `Akun "${akunAktif}" belum menggunakan PIN.`;
             document.getElementById('wrapperPinLama').style.display = hasPin ? 'block' : 'none';
             document.getElementById('inputPinLama').value = ambilPinSesi(akunAktif);
@@ -1374,7 +1399,8 @@
             const badge = document.getElementById('badgeStatusPinAkun');
             if (!badge) return;
             if (akunMemilikiPin(akunAktif)) {
-                badge.innerText = 'Aktif';
+                const sesiAktif = Boolean(ambilPinSesi(akunAktif));
+                badge.innerText = sesiAktif ? 'Aktif (Sesi)' : 'Aktif';
                 badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold';
             } else {
                 badge.innerText = 'Tanpa PIN';
@@ -1619,21 +1645,37 @@
 
         function ambilRiwayatCicilanTrx(idTrx) {
             const key = 'riwayat_cicil_' + idTrx;
-            const localData = JSON.parse(localStorage.getItem(key) || '[]');
             const serverData = riwayatCicilanServer[String(idTrx)];
-            if (Array.isArray(serverData) && serverData.length > 0) {
-                localStorage.setItem(key, JSON.stringify(serverData));
-                return serverData;
+            if (sudahSinkronServer) {
+                const normalServer = Array.isArray(serverData) ? serverData : [];
+                if (normalServer.length > 0) {
+                    localStorage.setItem(key, JSON.stringify(normalServer));
+                } else {
+                    localStorage.removeItem(key);
+                }
+                return normalServer;
             }
-            return localData;
+            const localData = JSON.parse(localStorage.getItem(key) || '[]');
+            return Array.isArray(localData) ? localData : [];
         }
 
         function hitungRingkasanTransaksi(item) {
             const riwayatCicil = ambilRiwayatCicilanTrx(item.ID);
             const totalCicil = riwayatCicil.reduce((sum, r) => sum + Number(r.nominal || 0), 0);
-            const sisa = Number(item.Jumlah) || 0;
-            const jumlahAwal = item.JumlahAwal ? Number(item.JumlahAwal) : (sisa + totalCicil);
+            const isLunas = String(item.Kategori || '').includes('Lunas');
+            const sisa = isLunas ? 0 : Math.max(0, Number(item.Jumlah) || 0);
+            const jumlahAwal = item.JumlahAwal !== undefined && item.JumlahAwal !== null && item.JumlahAwal !== ''
+                ? Number(item.JumlahAwal) || 0
+                : (sisa + totalCicil);
             return { riwayatCicil, totalCicil, jumlahAwal, sisa };
+        }
+
+        function terapkanPelunasanLokal(item) {
+            if (!item) return;
+            const { jumlahAwal } = hitungRingkasanTransaksi(item);
+            item.JumlahAwal = jumlahAwal;
+            item.Jumlah = 0;
+            item.Kategori = String(item.Kategori || '').includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
         }
 
         function perbaruiAutocompleteNamaPihak() {
@@ -1706,12 +1748,12 @@
                 const res = await fetch(WEB_APP_URL + "?t=" + new Date().getTime());
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
+                const grouped = {};
                 if (Array.isArray(data)) {
                     seluruhTransaksi = data;
                 } else if (data && typeof data === 'object') {
                     seluruhTransaksi = Array.isArray(data.transaksi) ? data.transaksi : [];
                     statusPinAkun = (data.pinStatus && typeof data.pinStatus === 'object') ? data.pinStatus : {};
-                    const grouped = {};
                     if (Array.isArray(data.riwayat)) {
                         data.riwayat.forEach(row => {
                             const trxId = String(row.ID_Transaksi || row.id || '').trim();
@@ -1723,12 +1765,27 @@
                                 sisa: Number(row.SisaSetelahCicil || row.sisa || 0)
                             });
                         });
-                        Object.keys(grouped).forEach(trxId => {
-                            localStorage.setItem('riwayat_cicil_' + trxId, JSON.stringify(grouped[trxId]));
-                        });
                     }
-                    riwayatCicilanServer = grouped;
                 }
+
+                // Sinkronkan cache riwayat cicilan lokal agar selaras dengan server
+                Object.keys(localStorage).forEach(k => {
+                    if (k.startsWith('riwayat_cicil_')) {
+                        const idKey = k.replace('riwayat_cicil_', '');
+                        if (Array.isArray(grouped[idKey]) && grouped[idKey].length > 0) {
+                            localStorage.setItem(k, JSON.stringify(grouped[idKey]));
+                        } else {
+                            localStorage.removeItem(k);
+                        }
+                    }
+                });
+                Object.keys(grouped).forEach(trxId => {
+                    localStorage.setItem('riwayat_cicil_' + trxId, JSON.stringify(grouped[trxId]));
+                });
+
+                riwayatCicilanServer = grouped;
+                sudahSinkronServer = true;
+
                 perbaruiBadgePinAkun();
                 perbaruiIndikatorGagalSimpan();
                 perbaruiBadgeSinkron(antreanGagalSimpan.length > 0 ? 'error' : 'ok', antreanGagalSimpan.length > 0 ? `⚠ ${antreanGagalSimpan.length} Gagal` : '● Tersinkron');
@@ -1795,7 +1852,9 @@
             let transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || DEFAULT_AKUN) === akunAktif);
             let totalPiutang = 0, totalHutang = 0;
             transaksiAkunIni.forEach(item => {
-                let jml = Number(item.Jumlah);
+                const isLunas = String(item.Kategori || '').includes('Lunas');
+                if (isLunas) return;
+                let jml = Number(item.Jumlah) || 0;
                 if (item.Kategori === 'Piutang') totalPiutang += jml;
                 else if (item.Kategori === 'Hutang') totalHutang += jml;
             });
@@ -1833,6 +1892,8 @@
                 let teksStatus = isLunas ? '<span class="px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold bg-emerald-700 text-white">Lunas</span>' : `<span class="px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold ${item.Kategori === 'Piutang' ? 'bg-rose-700' : 'bg-blue-700'} text-white">Belum Lunas</span>`;
                 let isChecked = itemTerpilihSet.has(item.ID);
                 let tglFmt = formatTanggalIndo(item.Tanggal);
+                const { jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
+                const nilaiTabel = isLunas ? jumlahAwal : sisa;
 
                 let tr = document.createElement('tr');
                 tr.className = `${bgRowClass} transition-colors`;
@@ -1844,7 +1905,7 @@
                     <td class="p-3 text-slate-800 text-xs font-medium">${tglFmt}</td>
                     <td class="p-3 font-bold text-slate-900">${item.Nama}</td>
                     <td class="p-3 font-semibold text-slate-800">${teksKategori}</td>
-                    <td class="p-3 font-bold text-slate-900">Rp ${Number(item.Jumlah).toLocaleString('id-ID')}</td>
+                    <td class="p-3 font-bold text-slate-900">Rp ${Number(nilaiTabel).toLocaleString('id-ID')}</td>
                     <td class="p-3 text-slate-800 text-xs font-medium">${item.Keterangan || '-'}</td>
                     <td class="p-3">${teksStatus}</td>
                     <td class="p-3 text-center flex items-center justify-center gap-1.5">
@@ -1865,7 +1926,7 @@
                         <div>${teksStatus}</div>
                     </div>
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-bold text-slate-900">Rp ${Number(item.Jumlah).toLocaleString('id-ID')}</span>
+                        <span class="font-bold text-slate-900">Rp ${Number(nilaiTabel).toLocaleString('id-ID')}</span>
                         <span class="bg-black/10 px-2 py-0.5 rounded font-medium">${teksKategori}</span>
                     </div>
                     <div class="flex items-center justify-between pt-1 border-t border-black/5 mt-0.5 text-xs">
@@ -2052,13 +2113,14 @@
                     let daftarId = Array.from(itemTerpilihSet);
                     daftarId.forEach(id => {
                         let t = seluruhTransaksi.find(tr => String(tr.ID) === String(id));
-                        if (t) t.Kategori = t.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
+                        if (t) terapkanPelunasanLokal(t);
                     });
                     itemTerpilihSet.clear();
                     renderApp();
                     await kirimPostMutasi({
                         action: 'editKategoriBatch',
                         ids: daftarId,
+                        sisaJumlah: 0,
                         tanggalPelunasan: tglLunas,
                         akun: akunAktif,
                         pin: pin
@@ -2066,13 +2128,15 @@
                 } else {
                     let t = seluruhTransaksi.find(tr => String(tr.ID) === String(idTrx));
                     if (!t) return;
-                    const katBaru = t.Kategori.includes('Piutang') ? 'Piutang Lunas' : 'Hutang Lunas';
-                    t.Kategori = katBaru;
+                    terapkanPelunasanLokal(t);
+                    const katBaru = t.Kategori;
                     renderApp();
                     await kirimPostMutasi({
                         action: 'editKategori',
                         id: String(idTrx),
                         kategoriBaru: katBaru,
+                        sisaJumlah: 0,
+                        jumlahAwal: t.JumlahAwal,
                         tanggalPelunasan: tglLunas,
                         akun: akunAktif,
                         pin: pin
@@ -2119,6 +2183,9 @@
 
             mintaVerifikasiPinJikaPerlu(target.Akun || akunAktif, async (pin) => {
                 const snap = ambilSnapshotState();
+                const { jumlahAwal } = hitungRingkasanTransaksi(target);
+                target.JumlahAwal = jumlahAwal;
+
                 let sisaBaru = Number(target.Jumlah) - nominalCicil;
                 if (sisaBaru < 0) sisaBaru = 0;
 
@@ -2512,7 +2579,8 @@
                 aktifTrx.forEach(tr => {
                     const katDasar = String(tr.Kategori || '').replace(' Lunas', '');
                     const ketLabel = tr.Keterangan ? ` (${tr.Keterangan})` : '';
-                    baris.push(`- [${formatTanggalIndo(tr.Tanggal)}] ${katDasar}: ${formatRupiah(tr.Jumlah)}${ketLabel}`);
+                    const { sisa } = hitungRingkasanTransaksi(tr);
+                    baris.push(`- [${formatTanggalIndo(tr.Tanggal)}] ${katDasar}: ${formatRupiah(sisa)}${ketLabel}`);
                 });
             }
 
