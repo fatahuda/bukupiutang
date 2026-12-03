@@ -78,6 +78,7 @@
                     <div class="flex items-center gap-2 flex-wrap mt-0.5">
                         <span id="keteranganAkunAktif" class="text-[11px] sm:text-xs text-slate-500 truncate italic">Sinkronisasi Real-Time Google Sheets</span>
                         <span id="badgeStatusSinkron" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">● Tersinkron</span>
+                        <button type="button" id="btnBadgeGagalSimpan" onclick="bukaModalAntreanGagal()" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold cursor-pointer transition" title="Lihat detail perubahan yang gagal tersimpan">⚠ 0 Gagal Simpan</button>
                     </div>
                 </div>
             </div>
@@ -195,6 +196,24 @@
             </div>
         </div>
 
+        <!-- MODAL DETAIL ANTREAN GAGAL SIMPAN -->
+        <div id="modalAntreanGagal" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[55] flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-300 max-h-[90vh] overflow-y-auto space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">⚠️ Perubahan Gagal Tersimpan</h3>
+                    <button type="button" onclick="tutupModalAntreanGagal()" class="text-slate-600 hover:text-slate-900 font-bold text-base px-2 py-1 cursor-pointer">✕</button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Perubahan di bawah ini belum berhasil masuk ke Google Sheets. Aplikasi akan mencoba menyimpan ulang otomatis saat koneksi kembali tersambung, atau Anda dapat mengirim ulang secara langsung.
+                </p>
+                <div id="daftarItemAntreanGagal" class="space-y-2.5"></div>
+                <div class="flex flex-wrap gap-2 justify-end pt-2 border-t border-slate-100">
+                    <button type="button" onclick="tutupModalAntreanGagal()" class="bg-white hover:bg-slate-100 text-slate-700 font-medium py-2 px-4 rounded-xl text-xs border border-slate-300 cursor-pointer">Tutup</button>
+                    <button type="button" id="btnRetrySemuaGagal" onclick="cobaSimpanUlangSemua()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl text-xs cursor-pointer shadow-sm">🔄 Coba Simpan Ulang Semua</button>
+                </div>
+            </div>
+        </div>
+
         <!-- MODAL / KARTU INFORMASI LENGKAP DETAIL TRANSAKSI & RIWAYAT -->
         <div id="modalDetail" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
             <div id="kotakKontenDetail" class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-300 transition-all max-h-[90vh] overflow-y-auto">
@@ -284,21 +303,32 @@
                         </button>
 
                         <div class="relative">
-                            <button type="button" id="settingsBtn" onclick="toggleSettingsPopup(event)" class="settings-btn-3d text-white w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer shadow-md shrink-0" title="Pengaturan Tabel">
+                            <button type="button" id="settingsBtn" onclick="toggleSettingsPopup(event)" class="settings-btn-3d text-white w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer shadow-md shrink-0" title="Pengaturan Tabel & Ekspor">
                                 <svg class="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
                             </button>
-                            <div id="settingsPopup" class="hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-3">
-                                <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-100">
-                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengaturan Tabel</h3>
-                                    <button type="button" onclick="tutupSettingsPopup()" class="text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer">✕</button>
+                            <div id="settingsPopup" class="hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-3 space-y-3">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-100">
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengaturan Tabel</h3>
+                                        <button type="button" onclick="tutupSettingsPopup()" class="text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer">✕</button>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <button type="button" onclick="pilihOpsiUrutkan('date-desc')" id="sortDateDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📅 Tanggal Terbaru ke Terlama</button>
+                                        <button type="button" onclick="pilihOpsiUrutkan('date-asc')" id="sortDateAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📆 Tanggal Terlama ke Terbaru</button>
+                                        <button type="button" onclick="pilihOpsiUrutkan('input-desc')" id="sortInputDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📥 Pencatatan Transaksi Terbaru</button>
+                                        <button type="button" onclick="pilihOpsiUrutkan('input-asc')" id="sortInputAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📤 Catatan Transaksi Terlama</button>
+                                    </div>
                                 </div>
-                                <div class="space-y-1">
-                                    <button type="button" onclick="pilihOpsiUrutkan('date-desc')" id="sortDateDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📅 Tanggal Terbaru ke Terlama</button>
-                                    <button type="button" onclick="pilihOpsiUrutkan('date-asc')" id="sortDateAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📆 Tanggal Terlama ke Terbaru</button>
-                                    <button type="button" onclick="pilihOpsiUrutkan('input-desc')" id="sortInputDesc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📥 Pencatatan Transaksi Terbaru</button>
-                                    <button type="button" onclick="pilihOpsiUrutkan('input-asc')" id="sortInputAsc" class="w-full text-left px-2.5 py-2 text-xs rounded-xl transition cursor-pointer hover:bg-slate-100 text-slate-700 flex justify-between items-center">📤 Catatan Transaksi Terlama</button>
+
+                                <div class="pt-2 border-t border-slate-100">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Ekspor Data (Filter Aktif)</h4>
+                                    <div class="grid grid-cols-3 gap-1.5">
+                                        <button type="button" onclick="eksporDataCSV()" class="bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-700 border border-slate-200 py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer text-center">📄 CSV</button>
+                                        <button type="button" onclick="eksporDataExcel()" class="bg-slate-50 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-slate-700 border border-slate-200 py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer text-center">📊 Excel</button>
+                                        <button type="button" onclick="eksporDataJSON()" class="bg-slate-50 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 text-slate-700 border border-slate-200 py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer text-center">🗂️ JSON</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -470,6 +500,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZQz-WhH-zNBPYPctoRoVCwxoxy9nSMFvVoBK4DVK_BlvdP1wApjrIS2poXzePHuscxQ/exec";
         const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
         const PIN_SESI_STORAGE_KEY = 'pin_sesi_akun_piutang';
+        const ANTREAN_GAGAL_STORAGE_KEY = 'antrean_gagal_simpan_piutang_v1';
         const DEFAULT_AKUN = "Pencatatan Piutang Toko";
         
         let seluruhTransaksi = [];
@@ -487,6 +518,253 @@
         let targetAkunVerifikasi = null;
         let antreanMutasiAktif = 0;
         let resolverDialogKustom = null;
+        let antreanGagalSimpan = muatAntreanGagalDariStorage();
+        let sedangRetryAntrean = false;
+
+        function muatAntreanGagalDariStorage() {
+            try {
+                const raw = localStorage.getItem(ANTREAN_GAGAL_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function simpanAntreanGagalKeStorage() {
+            try {
+                localStorage.setItem(ANTREAN_GAGAL_STORAGE_KEY, JSON.stringify(antreanGagalSimpan));
+            } catch (e) {}
+        }
+
+        function deskripsiAksiMutasi(payload) {
+            const act = String((payload && payload.action) || '');
+            if (act === 'tambah') return `Tambah ${payload.kategori || 'Transaksi'} (${payload.nama || '-'} • ${formatRupiah(payload.jumlah)})`;
+            if (act === 'cicil') return `Cicilan ID ${payload.id || '-'} (${formatRupiah(payload.nominalCicilan)})`;
+            if (act === 'editSemuaDetail') return `Edit Detail (${payload.nama || payload.id || '-'})`;
+            if (act === 'editKategori') return `Pelunasan ID ${payload.id || '-'}`;
+            if (act === 'editKategoriBatch') return `Pelunasan Massal (${Array.isArray(payload.ids) ? payload.ids.length : 0} item)`;
+            if (act === 'hapus') return `Hapus Transaksi ID ${payload.id || '-'}`;
+            if (act === 'hapusBatch') return `Hapus Massal (${Array.isArray(payload.ids) ? payload.ids.length : 0} item)`;
+            return `Aksi ${act || 'Mutasi'}`;
+        }
+
+        function perbaruiIndikatorGagalSimpan() {
+            const btn = document.getElementById('btnBadgeGagalSimpan');
+            if (!btn) return;
+            if (antreanGagalSimpan.length > 0) {
+                btn.classList.remove('hidden');
+                btn.innerText = `⚠ ${antreanGagalSimpan.length} Gagal Simpan`;
+            } else {
+                btn.classList.add('hidden');
+                btn.innerText = '⚠ 0 Gagal Simpan';
+            }
+            const modal = document.getElementById('modalAntreanGagal');
+            if (modal && modal.style.display !== 'none') {
+                renderDaftarAntreanGagal();
+            }
+        }
+
+        function tambahKeAntreanGagal(payload, pesanError, butuhPin = false, snapBefore = null) {
+            const itemGagal = {
+                idAntrean: 'ERR-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                waktu: new Date().toISOString(),
+                ringkasan: deskripsiAksiMutasi(payload),
+                pesanError: pesanError || 'Gagal terhubung ke server',
+                butuhPin: Boolean(butuhPin),
+                payload: { ...payload },
+                snapBefore: snapBefore || null
+            };
+            antreanGagalSimpan.push(itemGagal);
+            simpanAntreanGagalKeStorage();
+            perbaruiIndikatorGagalSimpan();
+            return itemGagal;
+        }
+
+        function bukaModalAntreanGagal() {
+            renderDaftarAntreanGagal();
+            document.getElementById('modalAntreanGagal').style.display = 'flex';
+        }
+
+        function tutupModalAntreanGagal() {
+            document.getElementById('modalAntreanGagal').style.display = 'none';
+        }
+
+        function renderDaftarAntreanGagal() {
+            const container = document.getElementById('daftarItemAntreanGagal');
+            if (!container) return;
+
+            if (antreanGagalSimpan.length === 0) {
+                container.innerHTML = `<div class="p-4 text-center text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold">✅ Tidak ada perubahan yang gagal tersimpan.</div>`;
+                return;
+            }
+
+            container.innerHTML = antreanGagalSimpan.map((item, idx) => `
+                <div class="bg-rose-50/50 border border-rose-200 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate">${item.ringkasan}</p>
+                            <p class="text-[11px] text-slate-500">Gagal pada: ${formatTanggalIndo(item.waktu.slice(0, 10))} ${item.waktu.slice(11, 19)}</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${item.butuhPin ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">${item.butuhPin ? 'Perlu PIN' : 'Gagal Kirim'}</span>
+                    </div>
+                    <p class="text-[11px] text-rose-700 bg-white/80 px-2.5 py-1.5 rounded-lg border border-rose-100 break-words">${item.pesanError}</p>
+                    <div class="flex items-center justify-end gap-1.5 pt-1">
+                        <button type="button" onclick="buangItemAntreanGagal(${idx})" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-lg cursor-pointer">Buang</button>
+                        <button type="button" onclick="cobaSimpanUlangItem(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1 rounded-lg cursor-pointer">🔄 Coba Simpan Ulang</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function buangItemAntreanGagal(idx) {
+            const item = antreanGagalSimpan[idx];
+            if (!item) return;
+            const yakin = await tampilkanConfirm(
+                `Buang catatan gagal simpan "${item.ringkasan}" dari antrean?`,
+                {
+                    judul: 'Buang dari Antrean',
+                    ikon: '🗑️',
+                    teksOk: 'Ya, Buang',
+                    bahaya: true
+                }
+            );
+            if (!yakin) return;
+            antreanGagalSimpan.splice(idx, 1);
+            simpanAntreanGagalKeStorage();
+            perbaruiIndikatorGagalSimpan();
+            if (antreanGagalSimpan.length === 0) {
+                perbaruiBadgeSinkron('ok');
+            }
+        }
+
+        async function kirimPayloadMentah(payload) {
+            const resp = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) {
+                throw new Error(`HTTP ${resp.status}`);
+            }
+            return await resp.json();
+        }
+
+        async function cobaSimpanUlangItem(idx, opsi = {}) {
+            const item = antreanGagalSimpan[idx];
+            if (!item) return false;
+
+            const akunTerkait = item.payload && item.payload.akun ? item.payload.akun : akunAktif;
+            let pinDipakai = (item.payload && item.payload.pin) || ambilPinSesi(akunTerkait) || '';
+
+            if (item.butuhPin || (akunMemilikiPin(akunTerkait) && !pinDipakai)) {
+                if (opsi.otomatis) return false;
+                pinDipakai = await new Promise((resolve) => {
+                    mintaVerifikasiPinJikaPerlu(akunTerkait, (pinBaru) => resolve(pinBaru));
+                });
+                if (!pinDipakai && akunMemilikiPin(akunTerkait)) {
+                    return false;
+                }
+            }
+
+            const payloadKirim = { ...item.payload, pin: pinDipakai };
+            antreanMutasiAktif++;
+            perbaruiBadgeSinkron('syncing', '⟳ Mengirim ulang...');
+
+            try {
+                const res = await kirimPayloadMentah(payloadKirim);
+                if (!res || res.status !== 'success') {
+                    if (res && res.status === 'unauthorized') {
+                        item.butuhPin = true;
+                        item.payload.pin = '';
+                        simpanPinSesi(akunTerkait, '');
+                        item.pesanError = res.message || 'PIN akun salah atau perlu verifikasi ulang.';
+                        simpanAntreanGagalKeStorage();
+                        perbaruiIndikatorGagalSimpan();
+                        perbaruiBadgeSinkron('error', '● Perlu PIN');
+                        if (!opsi.otomatis) {
+                            await tampilkanAlert(item.pesanError, 'Akses PIN Ditolak', '🔐');
+                        }
+                        return false;
+                    }
+                    throw new Error((res && res.message) || 'Gagal mengirim ulang perubahan ke server.');
+                }
+
+                const idxSekarang = antreanGagalSimpan.findIndex(x => x.idAntrean === item.idAntrean);
+                if (idxSekarang !== -1) {
+                    antreanGagalSimpan.splice(idxSekarang, 1);
+                    simpanAntreanGagalKeStorage();
+                }
+
+                await muatDataDariServer(true);
+                perbaruiIndikatorGagalSimpan();
+                perbaruiBadgeSinkron(antreanGagalSimpan.length > 0 ? 'error' : 'ok', antreanGagalSimpan.length > 0 ? `⚠ ${antreanGagalSimpan.length} Gagal` : '● Tersinkron');
+                return true;
+            } catch (err) {
+                const idxSekarang = antreanGagalSimpan.findIndex(x => x.idAntrean === item.idAntrean);
+                if (idxSekarang !== -1) {
+                    antreanGagalSimpan[idxSekarang].pesanError = err && err.message ? err.message : 'Koneksi terputus';
+                    antreanGagalSimpan[idxSekarang].waktu = new Date().toISOString();
+                    simpanAntreanGagalKeStorage();
+                }
+                perbaruiIndikatorGagalSimpan();
+                perbaruiBadgeSinkron('error', `⚠ ${antreanGagalSimpan.length} Gagal`);
+                if (!opsi.otomatis) {
+                    await tampilkanAlert(
+                        `Gagal menyimpan ulang "${item.ringkasan}".\nDetail: ${err && err.message ? err.message : 'Koneksi terputus'}`,
+                        'Masih Gagal Tersimpan',
+                        '⚠️'
+                    );
+                }
+                return false;
+            } finally {
+                antreanMutasiAktif = Math.max(0, antreanMutasiAktif - 1);
+            }
+        }
+
+        async function cobaSimpanUlangSemua(opsi = {}) {
+            if (sedangRetryAntrean || antreanGagalSimpan.length === 0) return;
+            sedangRetryAntrean = true;
+            const btnAll = document.getElementById('btnRetrySemuaGagal');
+            if (btnAll) {
+                btnAll.disabled = true;
+                btnAll.innerText = '⟳ Mengirim ulang...';
+            }
+
+            let suksesCount = 0;
+            let i = 0;
+            while (i < antreanGagalSimpan.length) {
+                const currentItem = antreanGagalSimpan[i];
+                if (opsi.otomatis && currentItem.butuhPin) {
+                    i++;
+                    continue;
+                }
+                const lenSebelum = antreanGagalSimpan.length;
+                const ok = await cobaSimpanUlangItem(i, opsi);
+                if (ok) {
+                    suksesCount++;
+                    if (antreanGagalSimpan.length === lenSebelum) {
+                        i++;
+                    }
+                } else {
+                    i++;
+                }
+            }
+
+            sedangRetryAntrean = false;
+            if (btnAll) {
+                btnAll.disabled = false;
+                btnAll.innerText = '🔄 Coba Simpan Ulang Semua';
+            }
+            perbaruiIndikatorGagalSimpan();
+
+            if (!opsi.otomatis && suksesCount > 0) {
+                await tampilkanAlert(
+                    `${suksesCount} perubahan berhasil disinkronkan ke Google Sheets.`,
+                    'Penyimpanan Ulang Berhasil',
+                    '✅'
+                );
+            }
+        }
 
         function tutupDialogKustom(hasil = null) {
             const modal = document.getElementById('modalDialogKustom');
@@ -666,13 +944,22 @@
             }
         });
 
+        window.addEventListener('online', () => {
+            if (antreanGagalSimpan.length > 0) {
+                perbaruiBadgeSinkron('syncing', '⟳ Koneksi kembali...');
+                setTimeout(() => {
+                    cobaSimpanUlangSemua({ otomatis: true });
+                }, 600);
+            }
+        });
+
         function perbaruiBadgeSinkron(mode, pesanCustom = '') {
             const badge = document.getElementById('badgeStatusSinkron');
             if (!badge) return;
             if (mode === 'syncing') {
                 badge.innerText = pesanCustom || '⟳ Menyimpan...';
                 badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
-            } else if (mode === 'error') {
+            } else if (mode === 'error' || antreanGagalSimpan.length > 0) {
                 badge.innerText = pesanCustom || '⚠ Gagal Sinkron';
                 badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold';
             } else {
@@ -705,21 +992,20 @@
             antreanMutasiAktif++;
             perbaruiBadgeSinkron('syncing');
             try {
-                const resp = await fetch(WEB_APP_URL, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                });
-                if (!resp.ok) {
-                    throw new Error(`HTTP ${resp.status}`);
-                }
-                const res = await resp.json();
+                const res = await kirimPayloadMentah(payload);
                 if (!res || res.status !== 'success') {
                     if (res && res.status === 'unauthorized') {
                         simpanPinSesi(akunAktif, '');
                         pulihkanSnapshotState(snapBefore);
+                        tambahKeAntreanGagal(
+                            { ...payload, pin: '' },
+                            res.message || 'PIN tidak valid. Verifikasi ulang PIN sebelum simpan ulang.',
+                            true,
+                            snapBefore
+                        );
                         perbaruiBadgeSinkron('error', '● Perlu PIN');
                         await tampilkanAlert(
-                            res.message || 'PIN tidak valid. Silakan verifikasi ulang PIN akun.',
+                            (res.message || 'PIN tidak valid.') + '\nPerubahan disimpan di daftar gagal simpan agar mudah dikirim ulang setelah verifikasi PIN.',
                             'Akses PIN Ditolak',
                             '🔐'
                         );
@@ -729,13 +1015,15 @@
                     throw new Error((res && res.message) || pesanErrorFallback);
                 }
                 await muatDataDariServer(true);
-                perbaruiBadgeSinkron('ok');
+                perbaruiIndikatorGagalSimpan();
+                perbaruiBadgeSinkron(antreanGagalSimpan.length > 0 ? 'error' : 'ok');
                 return { ok: true, res };
             } catch (err) {
-                pulihkanSnapshotState(snapBefore);
-                perbaruiBadgeSinkron('error');
+                const detailErr = err && err.message ? err.message : 'Koneksi terputus';
+                tambahKeAntreanGagal(payload, `${pesanErrorFallback} (${detailErr})`, false, snapBefore);
+                perbaruiBadgeSinkron('error', `⚠ ${antreanGagalSimpan.length} Gagal`);
                 await tampilkanAlert(
-                    `${pesanErrorFallback}\nDetail: ${err && err.message ? err.message : 'Koneksi terputus'}.\nData lokal dikembalikan ke kondisi sebelumnya.`,
+                    `${pesanErrorFallback}\nDetail: ${detailErr}.\nPerubahan tetap tampil di layar dan masuk antrean simpan ulang otomatis saat online.`,
                     'Gagal Sinkronisasi',
                     '⚠️'
                 );
@@ -745,10 +1033,193 @@
                 if (antreanMutasiAktif === 0) {
                     const badge = document.getElementById('badgeStatusSinkron');
                     if (badge && badge.innerText.includes('Menyimpan')) {
-                        perbaruiBadgeSinkron('ok');
+                        perbaruiBadgeSinkron(antreanGagalSimpan.length > 0 ? 'error' : 'ok');
                     }
                 }
             }
+        }
+
+        function ambilDataTerfilterTabel() {
+            const transaksiAkunIni = seluruhTransaksi.filter(item => (item.Akun || DEFAULT_AKUN) === akunAktif);
+            const list = transaksiAkunIni.filter(item => {
+                if (statusFilter === 'Piutang' && item.Kategori !== 'Piutang') return false;
+                if (statusFilter === 'Hutang' && item.Kategori !== 'Hutang') return false;
+                if (statusFilter === 'Lunas' && !item.Kategori.includes('Lunas')) return false;
+
+                if (kataKunciTabel) {
+                    const namaCocok = String(item.Nama || '').toLowerCase().includes(kataKunciTabel);
+                    const ketCocok = String(item.Keterangan || '').toLowerCase().includes(kataKunciTabel);
+                    if (!namaCocok && !ketCocok) return false;
+                }
+                return true;
+            });
+
+            list.sort((a, b) => {
+                let tA = new Date(a.Tanggal).getTime() || 0, tB = new Date(b.Tanggal).getTime() || 0;
+                let idA = String(a.ID || ''), idB = String(b.ID || '');
+                if (currentSort === 'date-desc') return (tB !== tA) ? tB - tA : idB.localeCompare(idA);
+                if (currentSort === 'date-asc') return (tA !== tB) ? tA - tB : idA.localeCompare(idB);
+                if (currentSort === 'input-desc') return idB.localeCompare(idA);
+                return idA.localeCompare(idB);
+            });
+
+            return list;
+        }
+
+        function buatNamaFileEkspor(ext) {
+            const slugAkun = String(akunAktif || DEFAULT_AKUN)
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '') || 'akun';
+            const slugFilter = String(statusFilter || 'semua').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const tgl = new Date().toISOString().split('T')[0];
+            return `buku-kas-${slugAkun}-${slugFilter}-${tgl}.${ext}`;
+        }
+
+        function unduhKontenFile(konten, mimeType, namaFile) {
+            const blob = new Blob([konten], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = namaFile;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+        }
+
+        function escapeCSV(val) {
+            const str = String(val === undefined || val === null ? '' : val);
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        function escapeXML(val) {
+            return String(val === undefined || val === null ? '' : val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+
+        async function eksporDataCSV() {
+            tutupSettingsPopup();
+            const rowsData = ambilDataTerfilterTabel();
+            if (rowsData.length === 0) {
+                await tampilkanAlert('Tidak ada data transaksi pada filter aktif untuk diekspor.', 'Ekspor Dibatalkan', 'ℹ️');
+                return;
+            }
+
+            const header = ['ID', 'Tanggal', 'Nama Pihak', 'Kategori', 'Jumlah Awal', 'Sisa Jumlah', 'Keterangan', 'Akun'];
+            const lines = [header.map(escapeCSV).join(',')];
+
+            rowsData.forEach(item => {
+                const { jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
+                lines.push([
+                    item.ID || '',
+                    ambilTanggalISO(item.Tanggal) || item.Tanggal || '',
+                    item.Nama || '',
+                    item.Kategori || '',
+                    jumlahAwal,
+                    sisa,
+                    item.Keterangan || '',
+                    item.Akun || akunAktif
+                ].map(escapeCSV).join(','));
+            });
+
+            unduhKontenFile('\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;', buatNamaFileEkspor('csv'));
+            await tampilkanAlert(`Berhasil mengekspor ${rowsData.length} transaksi ke format CSV.`, 'Ekspor CSV Berhasil', '📄');
+        }
+
+        async function eksporDataExcel() {
+            tutupSettingsPopup();
+            const rowsData = ambilDataTerfilterTabel();
+            if (rowsData.length === 0) {
+                await tampilkanAlert('Tidak ada data transaksi pada filter aktif untuk diekspor.', 'Ekspor Dibatalkan', 'ℹ️');
+                return;
+            }
+
+            let totalPiutangAktif = 0;
+            let totalHutangAktif = 0;
+
+            const barisXML = rowsData.map(item => {
+                const { jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
+                const kat = String(item.Kategori || '');
+                if (!kat.includes('Lunas')) {
+                    if (kat === 'Piutang') totalPiutangAktif += sisa;
+                    else if (kat === 'Hutang') totalHutangAktif += sisa;
+                }
+                const cells = [
+                    item.ID || '',
+                    ambilTanggalISO(item.Tanggal) || item.Tanggal || '',
+                    item.Nama || '',
+                    kat,
+                    jumlahAwal,
+                    sisa,
+                    item.Keterangan || '',
+                    item.Akun || akunAktif
+                ].map((v, idx) => {
+                    const isNum = idx === 4 || idx === 5;
+                    return `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${escapeXML(v)}</Data></Cell>`;
+                }).join('');
+                return `<Row>${cells}</Row>`;
+            }).join('');
+
+            const headerXML = ['ID', 'Tanggal', 'Nama Pihak', 'Kategori', 'Jumlah Awal', 'Sisa Jumlah', 'Keterangan', 'Akun']
+                .map(h => `<Cell><Data ss:Type="String">${escapeXML(h)}</Data></Cell>`)
+                .join('');
+
+            const xmlContent = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Transaksi">
+    <Table>
+      <Row>${headerXML}</Row>
+      ${barisXML}
+      <Row></Row>
+      <Row>
+        <Cell><Data ss:Type="String">Total Piutang Aktif</Data></Cell>
+        <Cell><Data ss:Type="Number">${totalPiutangAktif}</Data></Cell>
+        <Cell><Data ss:Type="String">Total Hutang Aktif</Data></Cell>
+        <Cell><Data ss:Type="Number">${totalHutangAktif}</Data></Cell>
+      </Row>
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+            unduhKontenFile(xmlContent, 'application/vnd.ms-excel;charset=utf-8;', buatNamaFileEkspor('xls'));
+            await tampilkanAlert(`Berhasil mengekspor ${rowsData.length} transaksi ke format Excel (.xls).`, 'Ekspor Excel Berhasil', '📊');
+        }
+
+        async function eksporDataJSON() {
+            tutupSettingsPopup();
+            const rowsData = ambilDataTerfilterTabel();
+            if (rowsData.length === 0) {
+                await tampilkanAlert('Tidak ada data transaksi pada filter aktif untuk diekspor.', 'Ekspor Dibatalkan', 'ℹ️');
+                return;
+            }
+
+            const riwayatTerkait = {};
+            rowsData.forEach(item => {
+                const idStr = String(item.ID || '');
+                if (idStr) {
+                    riwayatTerkait[idStr] = ambilRiwayatCicilanTrx(idStr);
+                }
+            });
+
+            const payloadEkspor = {
+                dieksportPada: new Date().toISOString(),
+                akun: akunAktif,
+                filter: statusFilter,
+                pencarian: kataKunciTabel,
+                jumlahTransaksi: rowsData.length,
+                transaksi: rowsData,
+                riwayatCicilan: riwayatTerkait
+            };
+
+            unduhKontenFile(JSON.stringify(payloadEkspor, null, 2), 'application/json;charset=utf-8;', buatNamaFileEkspor('json'));
+            await tampilkanAlert(`Berhasil mengekspor ${rowsData.length} transaksi ke format JSON.`, 'Ekspor JSON Berhasil', '🗂️');
         }
 
         function ambilPinSesi(namaAkun) {
@@ -1259,7 +1730,8 @@
                     riwayatCicilanServer = grouped;
                 }
                 perbaruiBadgePinAkun();
-                perbaruiBadgeSinkron('ok');
+                perbaruiIndikatorGagalSimpan();
+                perbaruiBadgeSinkron(antreanGagalSimpan.length > 0 ? 'error' : 'ok', antreanGagalSimpan.length > 0 ? `⚠ ${antreanGagalSimpan.length} Gagal` : '● Tersinkron');
                 renderApp();
                 if (idTrxDetailAktif !== null) bukaDetailTransaksi(idTrxDetailAktif);
             } catch (err) {
@@ -1294,6 +1766,7 @@
             document.getElementById('judulAkunAktif').innerText = akunAktif;
             document.getElementById('labelAkunDiMenu').innerText = akunAktif;
             perbaruiBadgePinAkun();
+            perbaruiIndikatorGagalSimpan();
             perbaruiAutocompleteNamaPihak();
 
             let daftarAkun = ambilDaftarAkunTersimpan();
@@ -1338,27 +1811,7 @@
                 <button type="button" onclick="setFilter('Lunas')" id="fLunas" class="py-1.5 px-3 rounded-xl text-[11px] transition cursor-pointer flex items-center gap-1 shadow-sm shrink-0 ${statusFilter === 'Lunas' ? 'bg-emerald-600 text-white font-bold border border-emerald-600' : 'bg-white text-emerald-700 border border-emerald-600'}">✨ Lunas</button>
             `;
 
-            let transaksiDitampilkan = transaksiAkunIni.filter(item => {
-                if (statusFilter === 'Piutang' && item.Kategori !== 'Piutang') return false;
-                if (statusFilter === 'Hutang' && item.Kategori !== 'Hutang') return false;
-                if (statusFilter === 'Lunas' && !item.Kategori.includes('Lunas')) return false;
-
-                if (kataKunciTabel) {
-                    const namaCocok = String(item.Nama || '').toLowerCase().includes(kataKunciTabel);
-                    const ketCocok = String(item.Keterangan || '').toLowerCase().includes(kataKunciTabel);
-                    if (!namaCocok && !ketCocok) return false;
-                }
-                return true;
-            });
-
-            transaksiDitampilkan.sort((a, b) => {
-                let tA = new Date(a.Tanggal).getTime() || 0, tB = new Date(b.Tanggal).getTime() || 0;
-                let idA = String(a.ID || ''), idB = String(b.ID || '');
-                if (currentSort === 'date-desc') return (tB !== tA) ? tB - tA : idB.localeCompare(idA);
-                if (currentSort === 'date-asc') return (tA !== tB) ? tA - tB : idA.localeCompare(idB);
-                if (currentSort === 'input-desc') return idB.localeCompare(idA);
-                return idA.localeCompare(idB);
-            });
+            const transaksiDitampilkan = ambilDataTerfilterTabel();
 
             const tabelDesktop = document.getElementById('tabelDataDesktop');
             const tabelMobile = document.getElementById('tabelDataMobile');
@@ -1565,6 +2018,7 @@
                     jumlah: jml,
                     jumlahAwal: jumlahAwalBaru,
                     keterangan: ket,
+                    akun: akunTarget,
                     pin: pin
                 }, snap, 'Gagal menyimpan perubahan detail transaksi.');
             });
@@ -1606,6 +2060,7 @@
                         action: 'editKategoriBatch',
                         ids: daftarId,
                         tanggalPelunasan: tglLunas,
+                        akun: akunAktif,
                         pin: pin
                     }, snap, 'Gagal melunaskan transaksi terpilih.');
                 } else {
@@ -1619,6 +2074,7 @@
                         id: String(idTrx),
                         kategoriBaru: katBaru,
                         tanggalPelunasan: tglLunas,
+                        akun: akunAktif,
                         pin: pin
                     }, snap, 'Gagal menyimpan status pelunasan.');
                 }
@@ -1685,11 +2141,12 @@
                     nominalCicilan: nominalCicil,
                     sisaJumlah: sisaBaru,
                     tanggal: tglCicil,
+                    akun: target.Akun || akunAktif,
                     pin: pin
                 }, snap, 'Gagal menyimpan cicilan ke server.');
 
-                if (!hasil.ok) {
-                    localStorage.setItem('riwayat_cicil_' + idTrx, JSON.stringify(snap.riwayat[String(idTrx)] || []));
+                if (!hasil.ok && !hasil.unauthorized) {
+                    localStorage.setItem('riwayat_cicil_' + idTrx, JSON.stringify(riwayatList));
                 }
             });
         }
@@ -1773,10 +2230,11 @@
                 const hasil = await kirimPostMutasi({
                     action: 'hapus',
                     id: String(idTrx),
+                    akun: akunAktif,
                     pin: pin
                 }, snap, 'Gagal menghapus transaksi di server.');
 
-                if (!hasil.ok && snap.riwayat[String(idTrx)]) {
+                if (!hasil.ok && !hasil.unauthorized && snap.riwayat[String(idTrx)]) {
                     localStorage.setItem('riwayat_cicil_' + idTrx, JSON.stringify(snap.riwayat[String(idTrx)]));
                 }
             });
@@ -1810,10 +2268,11 @@
                 const hasil = await kirimPostMutasi({
                     action: 'hapusBatch',
                     ids: ids,
+                    akun: akunAktif,
                     pin: pin
                 }, snap, 'Gagal menghapus transaksi terpilih di server.');
 
-                if (!hasil.ok) {
+                if (!hasil.ok && !hasil.unauthorized) {
                     ids.forEach(id => {
                         if (snap.riwayat[String(id)]) {
                             localStorage.setItem('riwayat_cicil_' + id, JSON.stringify(snap.riwayat[String(id)]));
@@ -2245,11 +2704,15 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
+            perbaruiIndikatorGagalSimpan();
             if (akunMemilikiPin(akunAktif) && !ambilPinSesi(akunAktif)) {
                 muatDataDariServer();
                 mintaVerifikasiPinJikaPerlu(akunAktif, () => renderApp());
             } else {
                 muatDataDariServer();
+            }
+            if (navigator.onLine && antreanGagalSimpan.length > 0) {
+                setTimeout(() => cobaSimpanUlangSemua({ otomatis: true }), 800);
             }
         });
     </script>
