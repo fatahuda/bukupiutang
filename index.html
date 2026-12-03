@@ -172,6 +172,29 @@
             </form>
         </div>
 
+        <!-- MODAL DIALOG KUSTOM (PENGGANTI ALERT / CONFIRM / PROMPT) -->
+        <div id="modalDialogKustom" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-300 space-y-4">
+                <div class="flex items-start gap-3">
+                    <span id="ikonDialogKustom" class="text-xl leading-none mt-0.5">ℹ️</span>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="judulDialogKustom" class="text-sm sm:text-base font-bold text-slate-900">Informasi</h3>
+                        <p id="pesanDialogKustom" class="text-xs sm:text-sm text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div id="wrapperInputDialogKustom" class="hidden">
+                    <input type="text" id="inputDialogKustom" autocomplete="off" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-600">
+                    <p id="errorInputDialogKustom" class="hidden text-[11px] text-rose-600 font-semibold mt-1"></p>
+                </div>
+
+                <div id="aksiDialogKustom" class="flex gap-2 justify-end pt-1">
+                    <button type="button" id="btnBatalDialogKustom" class="bg-white hover:bg-slate-100 text-slate-700 font-medium py-2 px-4 rounded-xl text-xs border border-slate-300 transition cursor-pointer">Batal</button>
+                    <button type="button" id="btnOkDialogKustom" class="bg-slate-900 hover:bg-black text-white font-semibold py-2 px-4 rounded-xl text-xs transition cursor-pointer shadow-sm">OK</button>
+                </div>
+            </div>
+        </div>
+
         <!-- MODAL / KARTU INFORMASI LENGKAP DETAIL TRANSAKSI & RIWAYAT -->
         <div id="modalDetail" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
             <div id="kotakKontenDetail" class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-300 transition-all max-h-[90vh] overflow-y-auto">
@@ -423,7 +446,7 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxZabdVqMR4wN5ejONBiGcTTcfRvSKyebJgYs790j52h_Aq0s7BjeH9vEfFRd2tbe61Tw/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZQz-WhH-zNBPYPctoRoVCwxoxy9nSMFvVoBK4DVK_BlvdP1wApjrIS2poXzePHuscxQ/exec";
         const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
         const PIN_SESI_STORAGE_KEY = 'pin_sesi_akun_piutang';
         const DEFAULT_AKUN = "Pencatatan Piutang Toko";
@@ -442,6 +465,185 @@
         let pendingPinCallback = null;
         let targetAkunVerifikasi = null;
         let antreanMutasiAktif = 0;
+        let resolverDialogKustom = null;
+
+        function tutupDialogKustom(hasil = null) {
+            const modal = document.getElementById('modalDialogKustom');
+            if (!modal || modal.style.display === 'none') return;
+            modal.style.display = 'none';
+            const resolve = resolverDialogKustom;
+            resolverDialogKustom = null;
+            if (typeof resolve === 'function') resolve(hasil);
+        }
+
+        function bukaDialogKustom({
+            mode = 'alert',
+            judul = 'Informasi',
+            pesan = '',
+            ikon = 'ℹ️',
+            teksOk = 'OK',
+            teksBatal = 'Batal',
+            warnaOk = 'bg-slate-900 hover:bg-black text-white',
+            nilaiAwal = '',
+            placeholder = '',
+            wajibIsi = false,
+            pesanWajib = 'Field ini tidak boleh kosong.'
+        }) {
+            return new Promise((resolve) => {
+                if (resolverDialogKustom) {
+                    const prevResolve = resolverDialogKustom;
+                    resolverDialogKustom = null;
+                    prevResolve(mode === 'alert' ? undefined : (mode === 'confirm' ? false : null));
+                }
+
+                resolverDialogKustom = resolve;
+
+                const modal = document.getElementById('modalDialogKustom');
+                const ikonEl = document.getElementById('ikonDialogKustom');
+                const judulEl = document.getElementById('judulDialogKustom');
+                const pesanEl = document.getElementById('pesanDialogKustom');
+                const wrapperInput = document.getElementById('wrapperInputDialogKustom');
+                const inputEl = document.getElementById('inputDialogKustom');
+                const errorInputEl = document.getElementById('errorInputDialogKustom');
+                const btnBatal = document.getElementById('btnBatalDialogKustom');
+                const btnOk = document.getElementById('btnOkDialogKustom');
+
+                ikonEl.innerText = ikon;
+                judulEl.innerText = judul;
+                pesanEl.innerText = pesan;
+                errorInputEl.classList.add('hidden');
+                errorInputEl.innerText = '';
+
+                btnOk.className = `${warnaOk} font-semibold py-2 px-4 rounded-xl text-xs transition cursor-pointer shadow-sm`;
+                btnOk.innerText = teksOk;
+
+                if (mode === 'alert') {
+                    btnBatal.classList.add('hidden');
+                    wrapperInput.classList.add('hidden');
+                } else if (mode === 'confirm') {
+                    btnBatal.classList.remove('hidden');
+                    btnBatal.innerText = teksBatal;
+                    wrapperInput.classList.add('hidden');
+                } else if (mode === 'prompt') {
+                    btnBatal.classList.remove('hidden');
+                    btnBatal.innerText = teksBatal;
+                    wrapperInput.classList.remove('hidden');
+                    inputEl.value = nilaiAwal || '';
+                    inputEl.placeholder = placeholder || '';
+                }
+
+                btnBatal.onclick = () => {
+                    if (mode === 'confirm') tutupDialogKustom(false);
+                    else if (mode === 'prompt') tutupDialogKustom(null);
+                    else tutupDialogKustom(undefined);
+                };
+
+                const submitAction = () => {
+                    if (mode === 'alert') {
+                        tutupDialogKustom(undefined);
+                    } else if (mode === 'confirm') {
+                        tutupDialogKustom(true);
+                    } else if (mode === 'prompt') {
+                        const val = inputEl.value.trim();
+                        if (wajibIsi && !val) {
+                            errorInputEl.innerText = pesanWajib;
+                            errorInputEl.classList.remove('hidden');
+                            inputEl.focus();
+                            return;
+                        }
+                        tutupDialogKustom(val);
+                    }
+                };
+
+                btnOk.onclick = submitAction;
+                inputEl.onkeydown = (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        submitAction();
+                    }
+                };
+
+                modal.style.display = 'flex';
+                if (mode === 'prompt') {
+                    setTimeout(() => {
+                        inputEl.focus();
+                        inputEl.select();
+                    }, 10);
+                } else {
+                    setTimeout(() => btnOk.focus(), 10);
+                }
+            });
+        }
+
+        function tampilkanAlert(pesan, judul = 'Informasi', ikon = 'ℹ️') {
+            return bukaDialogKustom({
+                mode: 'alert',
+                judul,
+                pesan,
+                ikon,
+                teksOk: 'Mengerti',
+                warnaOk: 'bg-slate-900 hover:bg-black text-white'
+            });
+        }
+
+        function tampilkanConfirm(pesan, {
+            judul = 'Konfirmasi',
+            ikon = '⚠️',
+            teksOk = 'Ya, Lanjutkan',
+            teksBatal = 'Batal',
+            bahaya = false
+        } = {}) {
+            return bukaDialogKustom({
+                mode: 'confirm',
+                judul,
+                pesan,
+                ikon,
+                teksOk,
+                teksBatal,
+                warnaOk: bahaya
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+            });
+        }
+
+        function tampilkanPrompt(pesan, {
+            judul = 'Input Data',
+            ikon = '✏️',
+            nilaiAwal = '',
+            placeholder = '',
+            teksOk = 'Simpan',
+            teksBatal = 'Batal',
+            wajibIsi = true,
+            pesanWajib = 'Nilai tidak boleh kosong.'
+        } = {}) {
+            return bukaDialogKustom({
+                mode: 'prompt',
+                judul,
+                pesan,
+                ikon,
+                nilaiAwal,
+                placeholder,
+                teksOk,
+                teksBatal,
+                warnaOk: 'bg-blue-600 hover:bg-blue-700 text-white',
+                wajibIsi,
+                pesanWajib
+            });
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const dialogModal = document.getElementById('modalDialogKustom');
+                if (dialogModal && dialogModal.style.display !== 'none') {
+                    if (resolverDialogKustom) {
+                        const isConfirm = !document.getElementById('wrapperInputDialogKustom').classList.contains('hidden')
+                            ? null
+                            : (!document.getElementById('btnBatalDialogKustom').classList.contains('hidden') ? false : undefined);
+                        tutupDialogKustom(isConfirm);
+                    }
+                }
+            }
+        });
 
         function perbaruiBadgeSinkron(mode, pesanCustom = '') {
             const badge = document.getElementById('badgeStatusSinkron');
@@ -495,7 +697,11 @@
                         simpanPinSesi(akunAktif, '');
                         pulihkanSnapshotState(snapBefore);
                         perbaruiBadgeSinkron('error', '● Perlu PIN');
-                        alert(res.message || 'PIN tidak valid. Silakan verifikasi ulang PIN akun.');
+                        await tampilkanAlert(
+                            res.message || 'PIN tidak valid. Silakan verifikasi ulang PIN akun.',
+                            'Akses PIN Ditolak',
+                            '🔐'
+                        );
                         await muatDataDariServer(true);
                         return { ok: false, unauthorized: true, res };
                     }
@@ -507,7 +713,11 @@
             } catch (err) {
                 pulihkanSnapshotState(snapBefore);
                 perbaruiBadgeSinkron('error');
-                alert(`${pesanErrorFallback}\nDetail: ${err && err.message ? err.message : 'Koneksi terputus'}. Data lokal dikembalikan ke kondisi sebelumnya.`);
+                await tampilkanAlert(
+                    `${pesanErrorFallback}\nDetail: ${err && err.message ? err.message : 'Koneksi terputus'}.\nData lokal dikembalikan ke kondisi sebelumnya.`,
+                    'Gagal Sinkronisasi',
+                    '⚠️'
+                );
                 return { ok: false, error: err };
             } finally {
                 antreanMutasiAktif = Math.max(0, antreanMutasiAktif - 1);
@@ -583,7 +793,7 @@
                 body: JSON.stringify({ action: 'cekPinAkun', akun: target, pin: pinInput })
             })
             .then(res => res.json())
-            .then(res => {
+            .then(async res => {
                 btn.disabled = false;
                 btn.innerText = 'Masuk';
                 if (res && res.valid) {
@@ -593,13 +803,13 @@
                     targetAkunVerifikasi = null;
                     if (typeof cb === 'function') cb(pinInput);
                 } else {
-                    alert(res && res.message ? res.message : 'PIN salah.');
+                    await tampilkanAlert(res && res.message ? res.message : 'PIN salah.', 'Verifikasi Gagal', '🔐');
                 }
             })
-            .catch(() => {
+            .catch(async () => {
                 btn.disabled = false;
                 btn.innerText = 'Masuk';
-                alert('Gagal memverifikasi PIN ke server.');
+                await tampilkanAlert('Gagal memverifikasi PIN ke server.', 'Kesalahan Jaringan', '⚠️');
             });
         }
 
@@ -619,18 +829,18 @@
             document.getElementById('modalAturPin').style.display = 'none';
         }
 
-        function simpanPengaturanPin(e) {
+        async function simpanPengaturanPin(e) {
             e.preventDefault();
             const hasPin = akunMemilikiPin(akunAktif);
             const pinLama = document.getElementById('inputPinLama').value.trim();
             const pinBaru = document.getElementById('inputPinBaru').value.trim();
 
             if (hasPin && !pinLama) {
-                alert('Masukkan PIN saat ini terlebih dahulu.');
+                await tampilkanAlert('Masukkan PIN saat ini terlebih dahulu.', 'Validasi PIN', '🔐');
                 return;
             }
             if (pinBaru && pinBaru.length < 4) {
-                alert('PIN baru minimal 4 karakter.');
+                await tampilkanAlert('PIN baru minimal 4 karakter.', 'Validasi PIN', '🔐');
                 return;
             }
 
@@ -648,7 +858,7 @@
                 })
             })
             .then(res => res.json())
-            .then(res => {
+            .then(async res => {
                 btn.disabled = false;
                 btn.innerText = 'Simpan PIN';
                 if (res && res.status === 'success') {
@@ -656,15 +866,15 @@
                     simpanPinSesi(akunAktif, res.hasPin ? pinBaru : '');
                     tutupModalAturPin();
                     perbaruiBadgePinAkun();
-                    alert(res.message || 'Pengaturan PIN berhasil disimpan.');
+                    await tampilkanAlert(res.message || 'Pengaturan PIN berhasil disimpan.', 'PIN Diperbarui', '✅');
                 } else {
-                    alert(res && res.message ? res.message : 'Gagal memperbarui PIN.');
+                    await tampilkanAlert(res && res.message ? res.message : 'Gagal memperbarui PIN.', 'Gagal Menyimpan PIN', '⚠️');
                 }
             })
-            .catch(() => {
+            .catch(async () => {
                 btn.disabled = false;
                 btn.innerText = 'Simpan PIN';
-                alert('Gagal menyimpan pengaturan PIN.');
+                await tampilkanAlert('Gagal menyimpan pengaturan PIN.', 'Kesalahan Jaringan', '⚠️');
             });
         }
 
@@ -839,18 +1049,18 @@
             textarea.value = susunTeksLaporanWA();
         }
 
-        function salinTeksLaporanWA() {
+        async function salinTeksLaporanWA() {
             const teks = susunTeksLaporanWA();
             document.getElementById('teksPreviewWA').value = teks;
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(teks).then(() => {
-                    alert('Teks laporan WA berhasil disalin.');
-                }).catch(() => {
-                    salinManualFallback(teks);
-                });
-            } else {
-                salinManualFallback(teks);
+                try {
+                    await navigator.clipboard.writeText(teks);
+                    await tampilkanAlert('Teks laporan WA berhasil disalin ke clipboard.', 'Berhasil Disalin', '📋');
+                    return;
+                } catch (e) {}
             }
+            salinManualFallback(teks);
+            await tampilkanAlert('Teks laporan WA berhasil disalin.', 'Berhasil Disalin', '📋');
         }
 
         function salinManualFallback(teks) {
@@ -859,7 +1069,6 @@
             ta.focus();
             ta.select();
             document.execCommand('copy');
-            alert('Teks laporan WA berhasil disalin.');
         }
 
         function kirimKeWhatsApp() {
@@ -989,7 +1198,11 @@
                 console.error('Gagal memuat:', err);
                 perbaruiBadgeSinkron('error');
                 if (!diam) {
-                    alert('Gagal memuat data dari Google Sheets. Periksa koneksi internet lalu coba Sinkronkan lagi.');
+                    await tampilkanAlert(
+                        'Gagal memuat data dari Google Sheets. Periksa koneksi internet lalu coba Sinkronkan lagi.',
+                        'Gagal Memuat Data',
+                        '⚠️'
+                    );
                 }
             } finally {
                 if (btnSinkron) btnSinkron.disabled = false;
@@ -1243,7 +1456,7 @@
             if (item) renderIsiModalDetail(item);
         }
 
-        function simpanEditSemuaDetail(idTrx) {
+        async function simpanEditSemuaDetail(idTrx) {
             let tgl = document.getElementById('editSemuaTanggal').value;
             let nama = document.getElementById('editSemuaNama').value.trim();
             let jml = Math.max(0, Number(document.getElementById('editSemuaJumlah').value.replace(/[^0-9]/g, '')) || 0);
@@ -1251,7 +1464,7 @@
             let target = seluruhTransaksi.find(t => String(t.ID) === String(idTrx));
             if (!target) return;
             if (!nama) {
-                alert('Nama pihak tidak boleh kosong.');
+                await tampilkanAlert('Nama pihak tidak boleh kosong.', 'Validasi Input', '⚠️');
                 return;
             }
 
@@ -1367,13 +1580,13 @@
 
         function tutupModalCicil() { document.getElementById('modalCicil').style.display = 'none'; }
 
-        function prosesCicilan(e) {
+        async function prosesCicilan(e) {
             e.preventDefault();
             let idTrx = document.getElementById('inputHiddenIdTrxCicil').value;
             let nominalCicil = Number(document.getElementById('jumlahCicilanInput').value.replace(/[^0-9]/g, '')) || 0;
             let tglCicil = document.getElementById('tanggalCicilanInput').value || new Date().toISOString().split('T')[0];
             if (!idTrx || nominalCicil <= 0) {
-                alert('Masukkan nominal cicilan lebih dari Rp 0.');
+                await tampilkanAlert('Masukkan nominal cicilan lebih dari Rp 0.', 'Validasi Cicilan', '⚠️');
                 return;
             }
 
@@ -1413,7 +1626,7 @@
             });
         }
 
-        function simpanTransaksiOnline(event, kategori) {
+        async function simpanTransaksiOnline(event, kategori) {
             event.preventDefault();
             let rawJumlah = Number(document.getElementById(kategori === 'Piutang' ? 'jumlahPiutang' : 'jumlahHutang').value.replace(/[^0-9]/g, '')) || 0;
             let tanggal = document.getElementById(kategori === 'Piutang' ? 'tanggalPiutang' : 'tanggalHutang').value;
@@ -1423,7 +1636,7 @@
             const formEl = document.getElementById(kategori === 'Piutang' ? 'formPiutang' : 'formHutang');
 
             if (!nama || rawJumlah <= 0) {
-                alert('Lengkapi nama pihak dan nominal transaksi.');
+                await tampilkanAlert('Lengkapi nama pihak dan nominal transaksi.', 'Validasi Form', '⚠️');
                 return;
             }
 
@@ -1468,8 +1681,18 @@
             });
         }
 
-        function hapusDataOnline(idTrx) {
-            if(!confirm('Hapus transaksi ini secara permanen?')) return;
+        async function hapusDataOnline(idTrx) {
+            const yakin = await tampilkanConfirm(
+                'Transaksi dan riwayat cicilan terkait akan dihapus secara permanen dari server. Lanjutkan?',
+                {
+                    judul: 'Hapus Transaksi',
+                    ikon: '🗑️',
+                    teksOk: 'Ya, Hapus',
+                    bahaya: true
+                }
+            );
+            if (!yakin) return;
+
             mintaVerifikasiPinJikaPerlu(akunAktif, async (pin) => {
                 const snap = ambilSnapshotState();
                 document.getElementById('modalDetail').style.display = 'none';
@@ -1491,9 +1714,20 @@
             });
         }
 
-        function hapusMassal() {
+        async function hapusMassal() {
             if (itemTerpilihSet.size === 0) return;
-            if (!confirm(`Hapus ${itemTerpilihSet.size} transaksi terpilih?`)) return;
+            const jumlahItem = itemTerpilihSet.size;
+            const yakin = await tampilkanConfirm(
+                `Hapus ${jumlahItem} transaksi terpilih secara permanen?`,
+                {
+                    judul: 'Hapus Massal',
+                    ikon: '🗑️',
+                    teksOk: `Hapus (${jumlahItem})`,
+                    bahaya: true
+                }
+            );
+            if (!yakin) return;
+
             mintaVerifikasiPinJikaPerlu(akunAktif, async (pin) => {
                 const snap = ambilSnapshotState();
                 let ids = Array.from(itemTerpilihSet);
@@ -1545,18 +1779,48 @@
             }
         }
 
-        function tambahBukuKasBaru() {
-            let nama = prompt("Masukkan nama Akun / Buku baru:");
-            if (nama && nama.trim() !== "") gantiAkun(nama.trim());
+        async function tambahBukuKasBaru() {
+            const nama = await tampilkanPrompt(
+                'Masukkan nama buku kas atau akun baru:',
+                {
+                    judul: 'Buat Buku / Akun Baru',
+                    ikon: '➕',
+                    placeholder: 'Contoh: Piutang Warung Cabang',
+                    teksOk: 'Buat Akun',
+                    wajibIsi: true,
+                    pesanWajib: 'Nama akun/buku baru tidak boleh kosong.'
+                }
+            );
+            if (nama) gantiAkun(nama);
         }
 
-        function editNamaAkun() {
-            let nama = prompt("Ubah nama Akun:", akunAktif);
-            if (nama && nama.trim() !== "") gantiAkun(nama.trim());
+        async function editNamaAkun() {
+            const nama = await tampilkanPrompt(
+                'Ubah nama akun yang sedang aktif:',
+                {
+                    judul: 'Ubah Nama Akun',
+                    ikon: '✏️',
+                    nilaiAwal: akunAktif,
+                    placeholder: 'Masukkan nama akun',
+                    teksOk: 'Simpan Nama',
+                    wajibIsi: true,
+                    pesanWajib: 'Nama akun tidak boleh kosong.'
+                }
+            );
+            if (nama) gantiAkun(nama);
         }
 
-        function hapusAkunAktif() {
-            if (confirm(`Hapus akun "${akunAktif}" dari daftar lokal?`)) gantiAkun(DEFAULT_AKUN);
+        async function hapusAkunAktif() {
+            const yakin = await tampilkanConfirm(
+                `Hapus akun "${akunAktif}" dari daftar lokal dan beralih ke "${DEFAULT_AKUN}"?`,
+                {
+                    judul: 'Hapus Akun Lokal',
+                    ikon: '🗑️',
+                    teksOk: 'Ya, Hapus Akun',
+                    bahaya: true
+                }
+            );
+            if (yakin) gantiAkun(DEFAULT_AKUN);
         }
 
         function bukaModalDirektoriPihak() {
