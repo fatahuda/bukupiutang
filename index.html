@@ -260,13 +260,50 @@
             </div>
         </div>
 
+        <!-- MODAL / POP UP TITIP BAYAR / ALIHKAN PIUTANG -->
+        <div id="modalAlihkanPiutang" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-300 max-h-[90vh] overflow-y-auto space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">🔄 Titip Bayar / Alihkan Piutang</h3>
+                    <button type="button" onclick="tutupModalAlihkanPiutang()" class="text-slate-600 hover:text-slate-900 font-bold text-base px-2 py-1 cursor-pointer">✕</button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Piutang terpilih akan ditandai <strong>Lunas</strong> (karena sudah dibayar melalui perantara), dan nominalnya dialihkan menjadi piutang baru atas nama pihak penerima di bawah ini.
+                </p>
+
+                <div id="ringkasanSumberAlih" class="bg-rose-50/70 border border-rose-200 rounded-xl p-3 space-y-1.5 text-xs max-h-40 overflow-y-auto"></div>
+
+                <form id="formAlihkanPiutang" onsubmit="prosesAlihkanPiutang(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pihak Penerima / Perantara</label>
+                        <input type="text" id="namaPenerimaAlih" list="daftarNamaPihak" autocomplete="off" required placeholder="Contoh: Kak Capik" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:border-indigo-600">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pengalihan</label>
+                            <input type="date" id="tanggalAlihInput" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-indigo-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Tambahan (Opsional)</label>
+                            <input type="text" id="keteranganAlihInput" placeholder="Contoh: Titip bayar di warung" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:border-indigo-600">
+                        </div>
+                    </div>
+                    <div class="flex gap-2 justify-end pt-2 border-t border-slate-100">
+                        <button type="button" onclick="tutupModalAlihkanPiutang()" class="bg-white hover:bg-slate-100 text-slate-700 font-medium py-2.5 px-4 rounded-xl text-xs border border-slate-300 cursor-pointer">Batal</button>
+                        <button type="submit" id="btnSubmitAlihkanPiutang" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold py-2.5 px-4 rounded-xl text-xs cursor-pointer shadow-sm">Simpan Pengalihan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- MODAL / POP UP CICIL PEMBAYARAN -->
         <div id="modalCicil" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
             <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1.5">💸 Form Cicil Pembayaran</h3>
+                <h3 id="judulModalCicil" class="text-sm sm:text-base font-bold text-slate-900 mb-1.5">💸 Form Cicil Pembayaran</h3>
                 <p id="infoSisaTagihan" class="text-[11px] sm:text-xs text-slate-600 mb-3 font-medium">Masukkan nominal cicilan.</p>
                 <form id="formModalCicil" onsubmit="prosesCicilan(event)">
                     <input type="hidden" id="inputHiddenIdTrxCicil">
+                    <input type="hidden" id="inputHiddenNamaPihakCicil">
                     <div class="mb-3">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Cicilan (Rp)</label>
                         <input type="text" id="jumlahCicilanInput" inputmode="numeric" required placeholder="Contoh: Rp 100.000" oninput="formatInputRupiah(this)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold shadow-sm outline-none focus:border-amber-500">
@@ -287,6 +324,7 @@
         <div id="actionBarMassal" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl z-40 flex items-center gap-3 max-w-lg w-[92%] border border-slate-700 justify-between">
             <span id="infoJumlahPilih" class="text-[11px] sm:text-xs font-medium truncate">0 dipilih</span>
             <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="bukaModalAlihkanPiutangMassal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer">Alihkan</button>
                 <button type="button" onclick="bukaModalPelunasanMassal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer">Lunas</button>
                 <button type="button" onclick="hapusMassal()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer">Hapus</button>
                 <button type="button" onclick="batalkanPilihan()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs transition cursor-pointer border border-slate-700">Batal</button>
@@ -503,11 +541,11 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZQz-WhH-zNBPYPctoRoVCwxoxy9nSMFvVoBK4DVK_BlvdP1wApjrIS2poXzePHuscxQ/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzfr1ELM2YF9Q4r2KA6a0RsulhppGemw_K38ZHGIwuJPOhwAL5I8cAsO_DFyENxf8OG-g/exec";
         const AKUN_STORAGE_KEY = 'akun_aktif_piutang_online';
         const PIN_SESI_STORAGE_KEY = 'pin_sesi_akun_piutang';
         const ANTREAN_GAGAL_STORAGE_KEY = 'antrean_gagal_simpan_piutang_v1';
-        const DURASI_SESI_PIN_MS = 30 * 60 * 1000; // Batas waktu sesi PIN: 30 menit
+        const DURASI_SESI_PIN_MS = 30 * 60 * 1000;
         const DEFAULT_AKUN = "Pencatatan Piutang Toko";
         
         let seluruhTransaksi = [];
@@ -528,6 +566,7 @@
         let resolverDialogKustom = null;
         let antreanGagalSimpan = muatAntreanGagalDariStorage();
         let sedangRetryAntrean = false;
+        let daftarSumberAlihAktif = [];
 
         function muatAntreanGagalDariStorage() {
             try {
@@ -548,6 +587,7 @@
         function deskripsiAksiMutasi(payload) {
             const act = String((payload && payload.action) || '');
             if (act === 'tambah') return `Tambah ${payload.kategori || 'Transaksi'} (${payload.nama || '-'} • ${formatRupiah(payload.jumlah)})`;
+            if (act === 'alihkanPiutang') return `Alihkan Piutang ke ${payload.penerimaNama || '-'} (${Array.isArray(payload.items) ? payload.items.length : 0} item)`;
             if (act === 'cicil') return `Cicilan ID ${payload.id || '-'} (${formatRupiah(payload.nominalCicilan)})`;
             if (act === 'editSemuaDetail') return `Edit Detail (${payload.nama || payload.id || '-'})`;
             if (act === 'editKategori') return `Pelunasan ID ${payload.id || '-'}`;
@@ -996,7 +1036,8 @@
             renderApp();
         }
 
-        async function kirimPostMutasi(payload, snapBefore, pesanErrorFallback = 'Gagal menyinkronkan perubahan ke Google Sheets.') {
+        async function kirimPostMutasi(payload, snapBefore, pesanErrorFallback = 'Gagal menyinkronkan perubahan ke Google Sheets.', opsi = {}) {
+            const skipReload = Boolean(opsi && opsi.skipReload);
             antreanMutasiAktif++;
             perbaruiBadgeSinkron('syncing');
             try {
@@ -1017,12 +1058,12 @@
                             'Akses PIN Ditolak',
                             '🔐'
                         );
-                        await muatDataDariServer(true);
+                        if (!skipReload) await muatDataDariServer(true);
                         return { ok: false, unauthorized: true, res };
                     }
                     throw new Error((res && res.message) || pesanErrorFallback);
                 }
-                await muatDataDariServer(true);
+                if (!skipReload) await muatDataDariServer(true);
                 perbaruiIndikatorGagalSimpan();
                 perbaruiBadgeSinkron(antreanGagalSimpan.length > 0 ? 'error' : 'ok');
                 return { ok: true, res };
@@ -1030,11 +1071,13 @@
                 const detailErr = err && err.message ? err.message : 'Koneksi terputus';
                 tambahKeAntreanGagal(payload, `${pesanErrorFallback} (${detailErr})`, false, snapBefore);
                 perbaruiBadgeSinkron('error', `⚠ ${antreanGagalSimpan.length} Gagal`);
-                await tampilkanAlert(
-                    `${pesanErrorFallback}\nDetail: ${detailErr}.\nPerubahan tetap tampil di layar dan masuk antrean simpan ulang otomatis saat online.`,
-                    'Gagal Sinkronisasi',
-                    '⚠️'
-                );
+                if (!opsi.silentError) {
+                    await tampilkanAlert(
+                        `${pesanErrorFallback}\nDetail: ${detailErr}.\nPerubahan tetap tampil di layar dan masuk antrean simpan ulang otomatis saat online.`,
+                        'Gagal Sinkronisasi',
+                        '⚠️'
+                    );
+                }
                 return { ok: false, error: err };
             } finally {
                 antreanMutasiAktif = Math.max(0, antreanMutasiAktif - 1);
@@ -1774,7 +1817,6 @@
                     }
                 }
 
-                // Sinkronkan cache riwayat cicilan lokal agar selaras dengan server
                 Object.keys(localStorage).forEach(k => {
                     if (k.startsWith('riwayat_cicil_')) {
                         const idKey = k.replace('riwayat_cicil_', '');
@@ -1900,6 +1942,7 @@
                 let tglFmt = formatTanggalIndo(item.Tanggal);
                 const { jumlahAwal, sisa } = hitungRingkasanTransaksi(item);
                 const nilaiTabel = isLunas ? jumlahAwal : sisa;
+                const bisaAlih = !isLunas && teksKategori === 'Piutang';
 
                 let tr = document.createElement('tr');
                 tr.className = `${bgRowClass} transition-colors`;
@@ -1914,7 +1957,8 @@
                     <td class="p-3 font-bold text-slate-900">Rp ${Number(nilaiTabel).toLocaleString('id-ID')}</td>
                     <td class="p-3 text-slate-800 text-xs font-medium">${item.Keterangan || '-'}</td>
                     <td class="p-3">${teksStatus}</td>
-                    <td class="p-3 text-center flex items-center justify-center gap-1.5">
+                    <td class="p-3 text-center flex items-center justify-center gap-1.5 flex-wrap">
+                        ${bisaAlih ? `<button type="button" onclick="bukaModalAlihkanPiutang(['${item.ID}'])" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Titip Bayar / Alihkan ke Pihak Lain">Alihkan</button>` : ''}
                         ${!isLunas ? `<button type="button" onclick="bukaModalPelunasan('${item.ID}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Lunaskan</button>` : ''}
                         <button type="button" onclick="hapusDataOnline('${item.ID}')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Hapus</button>
                     </td>
@@ -1935,12 +1979,14 @@
                         <span class="font-bold text-slate-900">Rp ${Number(nilaiTabel).toLocaleString('id-ID')}</span>
                         <span class="bg-black/10 px-2 py-0.5 rounded font-medium">${teksKategori}</span>
                     </div>
-                    <div class="flex items-center justify-between pt-1 border-t border-black/5 mt-0.5 text-xs">
+                    ${item.Keterangan ? `<div class="text-[11px] text-slate-700 truncate">📝 ${item.Keterangan}</div>` : ''}
+                    <div class="flex items-center justify-between pt-1 border-t border-black/5 mt-0.5 text-xs gap-1 flex-wrap">
                         <span class="text-slate-600">📅 ${tglFmt}</span>
-                        <div class="flex gap-1.5">
-                            <button type="button" onclick="bukaDetailTransaksi('${item.ID}')" class="bg-white px-2.5 py-1 rounded-lg font-bold border border-slate-300">🔍 Detail</button>
-                            ${!isLunas ? `<button type="button" onclick="bukaModalPelunasan('${item.ID}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold">Lunas</button>` : ''}
-                            <button type="button" onclick="hapusDataOnline('${item.ID}')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg font-bold">Hapus</button>
+                        <div class="flex gap-1.5 flex-wrap">
+                            <button type="button" onclick="bukaDetailTransaksi('${item.ID}')" class="bg-white px-2.5 py-1 rounded-lg font-bold border border-slate-300 cursor-pointer">🔍 Detail</button>
+                            ${bisaAlih ? `<button type="button" onclick="bukaModalAlihkanPiutang(['${item.ID}'])" class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer">Alihkan</button>` : ''}
+                            ${!isLunas ? `<button type="button" onclick="bukaModalPelunasan('${item.ID}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer">Lunas</button>` : ''}
+                            <button type="button" onclick="hapusDataOnline('${item.ID}')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer">Hapus</button>
                         </div>
                     </div>
                 `;
@@ -2013,12 +2059,13 @@
                     <div class="flex justify-between py-1"><span class="text-slate-600">Status:</span><span class="font-bold ${isLunas ? 'text-emerald-700' : 'text-rose-700'}">${isLunas ? 'Lunas' : 'Belum Lunas'}</span></div>
                 `;
 
+                let btnAlih = (!isLunas && kategoriAsli === 'Piutang') ? `<button type="button" onclick="bukaModalAlihkanPiutang(['${item.ID}'])" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">Alihkan</button>` : '';
                 let btnCicil = !isLunas ? `<button type="button" onclick="bukaModalCicil('${item.ID}')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">Cicil</button>` : '';
                 let btnLunas = !isLunas ? `<button type="button" onclick="bukaModalPelunasan('${item.ID}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">Lunaskan</button>` : '';
                 
                 aksi.innerHTML = `
                     <button type="button" onclick="toggleModeEditSemua()" class="bg-amber-600 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer mr-auto">Edit</button>
-                    ${btnCicil} ${btnLunas}
+                    ${btnAlih} ${btnCicil} ${btnLunas}
                     <button type="button" onclick="hapusDataOnline('${item.ID}')" class="bg-rose-600 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">Hapus</button>
                 `;
             } else {
@@ -2160,14 +2207,189 @@
             });
         }
 
+        async function bukaModalAlihkanPiutang(daftarIdInput) {
+            const ids = Array.isArray(daftarIdInput) ? daftarIdInput.map(String) : [String(daftarIdInput)];
+            const itemsValid = seluruhTransaksi.filter(t =>
+                (t.Akun || DEFAULT_AKUN) === akunAktif &&
+                ids.includes(String(t.ID)) &&
+                String(t.Kategori || '') === 'Piutang' &&
+                !String(t.Kategori || '').includes('Lunas') &&
+                Number(t.Jumlah) > 0
+            );
+
+            if (itemsValid.length === 0) {
+                await tampilkanAlert('Pilih minimal 1 piutang yang masih berstatus Belum Lunas untuk dialihkan.', 'Pengalihan Piutang', '⚠️');
+                return;
+            }
+
+            daftarSumberAlihAktif = itemsValid;
+            perbaruiAutocompleteNamaPihak();
+            document.getElementById('modalDetail').style.display = 'none';
+            document.getElementById('namaPenerimaAlih').value = '';
+            document.getElementById('tanggalAlihInput').value = new Date().toISOString().split('T')[0];
+            document.getElementById('keteranganAlihInput').value = '';
+
+            const totalAlih = itemsValid.reduce((sum, it) => sum + (Number(it.Jumlah) || 0), 0);
+            document.getElementById('ringkasanSumberAlih').innerHTML = `
+                <div class="font-bold text-rose-900 flex justify-between items-center pb-1 border-b border-rose-200">
+                    <span>Daftar Piutang Dialihkan (${itemsValid.length} item):</span>
+                    <span>${formatRupiah(totalAlih)}</span>
+                </div>
+                ${itemsValid.map(it => `
+                    <div class="flex justify-between items-center text-slate-800">
+                        <span class="truncate pr-2">• <strong>${it.Nama}</strong> (${formatTanggalIndo(it.Tanggal)})</span>
+                        <span class="font-bold shrink-0">${formatRupiah(it.Jumlah)}</span>
+                    </div>
+                `).join('')}
+            `;
+
+            document.getElementById('modalAlihkanPiutang').style.display = 'flex';
+            setTimeout(() => document.getElementById('namaPenerimaAlih').focus(), 20);
+        }
+
+        function bukaModalAlihkanPiutangMassal() {
+            if (itemTerpilihSet.size === 0) return;
+            bukaModalAlihkanPiutang(Array.from(itemTerpilihSet));
+        }
+
+        function tutupModalAlihkanPiutang() {
+            document.getElementById('modalAlihkanPiutang').style.display = 'none';
+            daftarSumberAlihAktif = [];
+        }
+
+        async function prosesAlihkanPiutang(e) {
+            e.preventDefault();
+            const penerima = document.getElementById('namaPenerimaAlih').value.trim();
+            const tglAlih = document.getElementById('tanggalAlihInput').value || new Date().toISOString().split('T')[0];
+            const ketTambahan = document.getElementById('keteranganAlihInput').value.trim();
+
+            if (!penerima) {
+                await tampilkanAlert('Masukkan nama pihak penerima / perantara.', 'Validasi Pengalihan', '⚠️');
+                return;
+            }
+            if (!Array.isArray(daftarSumberAlihAktif) || daftarSumberAlihAktif.length === 0) {
+                tutupModalAlihkanPiutang();
+                return;
+            }
+
+            const itemsSnapshot = daftarSumberAlihAktif.map(it => ({
+                sourceId: String(it.ID),
+                namaAsal: String(it.Nama || ''),
+                ketAsal: String(it.Keterangan || ''),
+                nominalAlih: Math.max(0, Number(it.Jumlah) || 0)
+            })).filter(x => x.nominalAlih > 0);
+
+            if (itemsSnapshot.length === 0) return;
+
+            mintaVerifikasiPinJikaPerlu(akunAktif, async (pin) => {
+                const btn = document.getElementById('btnSubmitAlihkanPiutang');
+                btn.disabled = true;
+                btn.innerText = 'Menyimpan...';
+
+                const snap = ambilSnapshotState();
+                const payloadItems = [];
+                const trxBaruDibuat = [];
+
+                itemsSnapshot.forEach((src, idx) => {
+                    const targetRow = seluruhTransaksi.find(t => String(t.ID) === src.sourceId);
+                    if (targetRow) {
+                        const { jumlahAwal } = hitungRingkasanTransaksi(targetRow);
+                        targetRow.JumlahAwal = Math.max(jumlahAwal, src.nominalAlih);
+                        targetRow.Jumlah = 0;
+                        targetRow.Kategori = 'Piutang Lunas';
+                        targetRow.TanggalPelunasan = tglAlih;
+                        const catatanLunas = `Dibayar lewat ${penerima} (${tglAlih})`;
+                        targetRow.Keterangan = src.ketAsal ? `${src.ketAsal} • ${catatanLunas}` : catatanLunas;
+                    }
+
+                    const newId = `TRX-${Date.now()}-${idx + 1}-${Math.random().toString(36).slice(2, 5)}`;
+                    const dasarKet = `Titip bayar dari ${src.namaAsal || 'Pihak Lain'}${src.ketAsal ? ` (${src.ketAsal})` : ''}`;
+                    const ketBaru = ketTambahan ? `${dasarKet} • ${ketTambahan}` : dasarKet;
+
+                    const baruObj = {
+                        ID: newId,
+                        Tanggal: tglAlih,
+                        Nama: penerima,
+                        Kategori: 'Piutang',
+                        Jumlah: src.nominalAlih,
+                        JumlahAwal: src.nominalAlih,
+                        Keterangan: ketBaru,
+                        Akun: akunAktif
+                    };
+                    seluruhTransaksi.push(baruObj);
+                    trxBaruDibuat.push(baruObj);
+
+                    payloadItems.push({
+                        sourceId: src.sourceId,
+                        newId: newId,
+                        nominalAlih: src.nominalAlih,
+                        keteranganBaru: ketBaru
+                    });
+
+                    itemTerpilihSet.delete(src.sourceId);
+                });
+
+                tutupModalAlihkanPiutang();
+                renderApp();
+
+                const hasil = await kirimPostMutasi({
+                    action: 'alihkanPiutang',
+                    penerimaNama: penerima,
+                    tanggal: tglAlih,
+                    items: payloadItems,
+                    akun: akunAktif,
+                    pin: pin
+                }, snap, 'Gagal menyimpan pengalihan piutang ke server.');
+
+                btn.disabled = false;
+                btn.innerText = 'Simpan Pengalihan';
+
+                if (hasil.ok) {
+                    const totalDipindah = itemsSnapshot.reduce((s, x) => s + x.nominalAlih, 0);
+                    await tampilkanAlert(
+                        `${itemsSnapshot.length} piutang sebesar ${formatRupiah(totalDipindah)} berhasil dialihkan ke "${penerima}".`,
+                        'Pengalihan Berhasil',
+                        '✅'
+                    );
+                }
+            });
+        }
+
         function bukaModalCicil(idTrx) {
             mintaVerifikasiPinJikaPerlu(akunAktif, () => {
                 document.getElementById('modalDetail').style.display = 'none';
+                document.getElementById('judulModalCicil').innerText = '💸 Form Cicil Pembayaran';
                 document.getElementById('inputHiddenIdTrxCicil').value = String(idTrx);
+                document.getElementById('inputHiddenNamaPihakCicil').value = '';
                 document.getElementById('jumlahCicilanInput').value = '';
                 document.getElementById('tanggalCicilanInput').value = new Date().toISOString().split('T')[0];
                 let item = seluruhTransaksi.find(t => String(t.ID) === String(idTrx));
                 if (item) document.getElementById('infoSisaTagihan').innerText = `Sisa tagihan saat ini: Rp ${Number(item.Jumlah).toLocaleString('id-ID')}`;
+                document.getElementById('modalCicil').style.display = 'flex';
+            });
+        }
+
+        function bukaModalCicilGabunganPihak(namaPihak) {
+            mintaVerifikasiPinJikaPerlu(akunAktif, async () => {
+                const aktifPiutang = seluruhTransaksi.filter(t =>
+                    (t.Akun || DEFAULT_AKUN) === akunAktif &&
+                    String(t.Nama || '').trim().toLowerCase() === String(namaPihak).trim().toLowerCase() &&
+                    !String(t.Kategori || '').includes('Lunas') &&
+                    String(t.Kategori || '').replace(' Lunas', '') === 'Piutang' &&
+                    Number(t.Jumlah) > 0
+                );
+                const totalSisa = aktifPiutang.reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
+                if (totalSisa <= 0) {
+                    await tampilkanAlert(`Tidak ada sisa piutang aktif untuk "${namaPihak}".`, 'Cicil Piutang', 'ℹ️');
+                    return;
+                }
+
+                document.getElementById('judulModalCicil').innerText = `💸 Cicil Total Piutang: ${namaPihak}`;
+                document.getElementById('inputHiddenIdTrxCicil').value = 'GABUNGAN_PIUTANG';
+                document.getElementById('inputHiddenNamaPihakCicil').value = namaPihak;
+                document.getElementById('jumlahCicilanInput').value = '';
+                document.getElementById('tanggalCicilanInput').value = new Date().toISOString().split('T')[0];
+                document.getElementById('infoSisaTagihan').innerText = `Total sisa piutang aktif (${aktifPiutang.length} catatan): ${formatRupiah(totalSisa)}`;
                 document.getElementById('modalCicil').style.display = 'flex';
             });
         }
@@ -2177,10 +2399,96 @@
         async function prosesCicilan(e) {
             e.preventDefault();
             let idTrx = document.getElementById('inputHiddenIdTrxCicil').value;
+            let namaPihakGabungan = document.getElementById('inputHiddenNamaPihakCicil').value;
             let nominalCicil = Number(document.getElementById('jumlahCicilanInput').value.replace(/[^0-9]/g, '')) || 0;
             let tglCicil = document.getElementById('tanggalCicilanInput').value || new Date().toISOString().split('T')[0];
             if (!idTrx || nominalCicil <= 0) {
                 await tampilkanAlert('Masukkan nominal cicilan lebih dari Rp 0.', 'Validasi Cicilan', '⚠️');
+                return;
+            }
+
+            if (idTrx === 'GABUNGAN_PIUTANG') {
+                const kandidat = seluruhTransaksi
+                    .filter(t =>
+                        (t.Akun || DEFAULT_AKUN) === akunAktif &&
+                        String(t.Nama || '').trim().toLowerCase() === String(namaPihakGabungan).trim().toLowerCase() &&
+                        !String(t.Kategori || '').includes('Lunas') &&
+                        String(t.Kategori || '').replace(' Lunas', '') === 'Piutang' &&
+                        Number(t.Jumlah) > 0
+                    )
+                    .sort((a, b) => ambilTanggalISO(a.Tanggal).localeCompare(ambilTanggalISO(b.Tanggal)) || String(a.ID).localeCompare(String(b.ID)));
+
+                const totalTersedia = kandidat.reduce((s, x) => s + (Number(x.Jumlah) || 0), 0);
+                if (kandidat.length === 0 || totalTersedia <= 0) return;
+
+                let sisaPembayaran = Math.min(nominalCicil, totalTersedia);
+                const alokasi = [];
+
+                for (const trx of kandidat) {
+                    if (sisaPembayaran <= 0) break;
+                    const sisaTrxLama = Number(trx.Jumlah) || 0;
+                    const potong = Math.min(sisaTrxLama, sisaPembayaran);
+                    if (potong > 0) {
+                        alokasi.push({
+                            trx,
+                            potong,
+                            sisaBaru: Math.max(0, sisaTrxLama - potong)
+                        });
+                        sisaPembayaran -= potong;
+                    }
+                }
+
+                mintaVerifikasiPinJikaPerlu(akunAktif, async (pin) => {
+                    const snap = ambilSnapshotState();
+
+                    alokasi.forEach(({ trx, potong, sisaBaru }) => {
+                        const { jumlahAwal } = hitungRingkasanTransaksi(trx);
+                        trx.JumlahAwal = jumlahAwal;
+                        trx.Jumlah = sisaBaru;
+                        if (sisaBaru === 0) {
+                            trx.Kategori = 'Piutang Lunas';
+                            trx.TanggalPelunasan = tglCicil;
+                        }
+
+                        const riwayatList = ambilRiwayatCicilanTrx(trx.ID).slice();
+                        const entry = { tanggal: tglCicil, nominal: potong, sisa: sisaBaru };
+                        riwayatList.push(entry);
+                        localStorage.setItem('riwayat_cicil_' + trx.ID, JSON.stringify(riwayatList));
+                        if (!riwayatCicilanServer[String(trx.ID)]) riwayatCicilanServer[String(trx.ID)] = [];
+                        riwayatCicilanServer[String(trx.ID)].push(entry);
+                    });
+
+                    tutupModalCicil();
+                    renderApp();
+                    const modalDir = document.getElementById('modalDirektori');
+                    if (modalDir && modalDir.style.display !== 'none') {
+                        bukaDetailPihak(namaPihakGabungan);
+                    }
+
+                    let semuaOk = true;
+                    for (let idx = 0; idx < alokasi.length; idx++) {
+                        const { trx, potong, sisaBaru } = alokasi[idx];
+                        const res = await kirimPostMutasi({
+                            action: 'cicil',
+                            id: String(trx.ID),
+                            nominalCicilan: potong,
+                            sisaJumlah: sisaBaru,
+                            tanggal: tglCicil,
+                            akun: trx.Akun || akunAktif,
+                            pin: pin
+                        }, snap, 'Gagal menyimpan cicilan gabungan ke server.', { skipReload: true, silentError: true });
+                        if (!res.ok) semuaOk = false;
+                    }
+
+                    await muatDataDariServer(true);
+                    if (!semuaOk) {
+                        await tampilkanAlert(
+                            'Sebagian atau seluruh cicilan masuk ke antrean simpan ulang. Cek badge Gagal Simpan bila perlu.',
+                            'Status Sinkronisasi Cicilan',
+                            '⚠️'
+                        );
+                    }
+                });
                 return;
             }
 
@@ -2521,7 +2829,7 @@
             }
 
             html += `
-                <p class="text-xs text-slate-500">Klik nama pihak untuk melihat rincian transaksi dan riwayat cicilannya:</p>
+                <p class="text-xs text-slate-500">Klik nama pihak untuk melihat rincian transaksi, mencicil total piutang, atau melihat riwayat cicilannya:</p>
                 <div class="space-y-2.5">
             `;
 
@@ -2695,7 +3003,8 @@
                     <button type="button" onclick="renderDaftarPihak()" class="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
                         ← Kembali ke Daftar Pihak
                     </button>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        ${sisaPiutang > 0 ? `<button type="button" onclick="bukaModalCicilGabunganPihak('${namaAman}')" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">💸 Cicil Total Piutang</button>` : ''}
                         <button type="button" onclick="salinRingkasanPihak('${namaAman}')" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">📋 Salin Ringkasan</button>
                         <button type="button" onclick="kirimRingkasanPihakWA('${namaAman}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">💬 Kirim WA</button>
                     </div>
